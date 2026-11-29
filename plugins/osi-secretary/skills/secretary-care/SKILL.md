@@ -19,11 +19,11 @@ label: AI秘書の様子を見る
    - LINE：`line_key`（つながっているか）、`last_event`（最後に LINE から届いた時刻）
    - 人：`members`・`named`（呼び名の付いた人）
    - 業務定義：`flow_version`・`flow_steps`
-   - 版：`template_version`（入っている版）と `template_latest`（Deploy 拡張に入っている最新）、`functions_missing`
+   - 版：`template_version`（入っている版）と `template_latest`（本店の秘書の最新の版）、`functions_missing`
    - 管理画面：`admin_site`
 
 ## 最新にする（版が古い・関数が足りない）
-ひな形は道具（Deploy 拡張／URL で繋いだコネクタ）に入っている。`template_latest` が古いと思ったら、先に道具を新しくする（拡張はツールポータルから入れ直す。URL のコネクタは自動で新しくなる）。GitHub から直接は読まない。
+ひな形は、道具のサーバーが本店の秘書をそのまま読んで入れる（URL でつないだコネクタだけ。手元の Deploy 拡張では入れられない）。どの版を配るかは本店の側で決まる。
 
 1. 「秘書を <入っている版> から <最新> にします。設定・業務定義・人はそのまま残ります。▶ 進める」と見せて OK をもらう。
 2. `secretary_update`（`with_sql: true`。データの形の追加分も流す。何度流しても壊れない）。
@@ -35,7 +35,7 @@ label: AI秘書の様子を見る
 |---|---|
 | LINE で返事が来ない | `last_event` が古い → LINE の「応答設定」で応答メッセージ OFF・Webhook ON か。`line_key: false` → 設定用リンクから鍵を貼り直す（下） |
 | 秘書が「うまく考えられませんでした」のような返事をする | Claude の API キーが入っていない・無効。設定用リンクで Claude の鍵を貼り直す（Anthropic Console で作り直す） |
-| 設定用リンクが切れた | `secretary_admin_deploy` をもう一度呼ぶ（リンクだけ作り直る） |
+| 設定用リンクが切れた | `secretary_status` を `setup_link: true` で呼ぶ（新しいリンクだけが出る）。管理画面の「設定」→「LINE」からも貼れる |
 | 管理画面が開かない・ログインできない | `admin_site` を開く。ログインは呼び名を入れると LINE にリンクが届く。開けなければ `secretary_admin_deploy` で出し直す |
 | 関数が足りない | `secretary_update` |
 
