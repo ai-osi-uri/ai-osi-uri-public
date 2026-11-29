@@ -16,7 +16,7 @@
 
 - scaffold 後、ユーザー要件に応じてページ・コンポーネントを実装する。
 - `package.json` の `name` はリポジトリ名と一致させる。
-- **Next.js の版は記憶で書かず、着手時に `npm view next@15 version` で最新パッチを取って pin する。**
+- **Next.js の版は記憶で書かず、着手時に `npm view next version` で、いちばん新しいメジャーの最新パッチを取って pin する。**（create-next-app@latest が作る版と同じメジャーにそろえる。古いメジャーにするのは理由を書いたときだけ）
   Vercel は CVE 対象の版を**ビルド成功後に**「Vulnerable version of Next.js detected」で拒否する。
   ローカルの `next build` は通るので、Vercel のログを見るまで気づけない（gotchas §11）。
 - **push 前にサンドボックスで `next build` を1回通す。** route.ts の余分な export・型エラーは Vercel より手元で早く分かる。

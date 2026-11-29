@@ -76,7 +76,7 @@ Notion のリード一覧に案件が登録されていれば、対応する Dri
 
 ## 構成
 
-- **フレームワーク**: Next.js 14 (App Router)
+- **フレームワーク**: Next.js（作った時点の版を package.json から書く。例：16.4.6）(App Router)
 - **ホスティング**: Vercel
 - **DB**: Supabase (PostgreSQL)
 - **決済**: Stripe
