@@ -7,9 +7,8 @@ description: |
   Claude in Chrome で発行画面を開いて名前・権限・期限を入れ、鍵設定の画面も開いて秘密でない欄を埋め、貼る欄にカーソルを置いて渡す。
   必要なら「自社アカウント」への切り替えを案内し、そろったことを確かめて元の作業に戻す。
   「鍵を設定して」「鍵をまとめて用意して」「鍵を預けて」「MCP に鍵を入れて」「AWS（iOS・Android・LINE など）を使えるようにして」
-  「2 本目のアプリを作りたい」「自社アカウントに切り替えたい」「鍵を入れたい」「鍵がそろっているか確かめて」「秘書を作りたいが鍵が無い」
+  「2 本目のアプリを作りたい」「自社アカウントに切り替えたい」「鍵を入れたい」「鍵がそろっているか確かめて」
   「決済を付けたい」「お試しの上限に当たった」「〇〇の鍵を登録して」「鍵を作り直して」「鍵が切れた（401 で止まる）」、鍵設定の「AI に頼む」の指示文（「鍵設定で「…」を使えるようにしたいです」）で発動する。`create-app` が `[quota_exceeded:projects]`・`[quota_exceeded:resources]`・`[quota_exceeded:media]`・`[quota_exceeded:generation]` を受けたとき、
-  `secretary-create` が URL のコネクタで「自分の鍵のときだけ」と止められたときにも呼ばれる。
   `deploy-mobile-app`・`mobile-secrets-sync`（スマホ配信の鍵）、`ai-video-production`（動画の鍵）が、足りない鍵を本人が「今用意する」と選んだときにも呼ばれる。
   ダウンロード版（AI OSI URI Deploy 拡張）の鍵は `setup-deploy-environment` の担当。
 # スキルの一覧（つないだときに Claude に渡す）に出す短い用途
@@ -122,7 +121,7 @@ Chrome をつなぐと発行画面まで代わりに進められることを、�
 
 `health_check` を呼び、目的の行が `○` になったことを確かめる。
 
-- `○` → 「そろいました。続きを始めます」と言って、呼び出し元のスキル（`create-app` / `secretary-create` など）の止まったところへ戻る
+- `○` → 「そろいました。続きを始めます」と言って、呼び出し元のスキル（`create-app` など）の止まったところへ戻る
 - `✕` のまま → 足りない鍵の名前と、画面の URL だけをもう一度示す
 
 ## 呼び出し元との約束
@@ -133,7 +132,6 @@ Chrome をつなぐと発行画面まで代わりに進められることを、�
 | `create-app` | URL のコネクタで、作るアプリに要る `uses` の行が `✕`（`[app]`＝GitHub・Vercel・Supabase、`[cloudflare]`、`[railway]`、`[pay]` など） | ✕ の行の id（複数あれば全部） |
 | `create-app` | Stripe の道具が「Stripe の鍵が未登録」で止まった | `pay` |
 | `setup-deploy-environment` | `health_check` がテキストで返った（URL のコネクタの人がダウンロード版の手順に来た） | 呼び出し元のやりたいこと（無ければ `app`） |
-| `secretary-create` | URL のコネクタで、`uses` の `[secretary]` が `✕` | `secretary` |
 | `deploy-mobile-app` / `mobile-secrets-sync` | 配信の鍵が足りない（`mobile_health_check` の `apple.ok` / `google` が false、`mobile_keys_to_github` が `missing`、`asc.*`・`play.*` が `NG`）と分かり、本人が「今用意する」を選んだ | `ios` / `android`（配信する先だけ。Firebase も要れば `firebase`） |
 | `ai-video-production` | `[creative]` が `✕`、`fal.key`・`elevenlabs.key` が `NG`、または `[quota_exceeded:generation]` で、本人が「今用意する」を選んだ | `creative` |
 | LINE の道具 | 「アプリの画面で、そのアプリの LINE 公式アカウントの鍵を預けると使えます」と出た | （下の「LINE はアプリごと」） |

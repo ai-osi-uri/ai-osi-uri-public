@@ -3,7 +3,7 @@ name: secretary-care
 description: >
   できあがった AI 秘書の様子を見る・最新にするスキル。メンバー数・LINE がつながっているか・業務定義の版・秘書の版と最新・足りない関数を確かめ、
   新しい版があれば関数とデータの形（追加分）と管理画面を入れ直す。「秘書を最新にして」「秘書の様子を見て」「秘書が返事しない」
-  「秘書の管理画面が開かない」「設定用リンクが切れた」などで発動する。秘書を新しく作るのは secretary-create、業務定義の作り直しは secretary-flow。
+  「秘書の管理画面が開かない」「設定用リンクが切れた」などで発動する。会社の秘書を新しく使い始めるのは secretary-create（会社をツールポータルで作ると用意される）、業務定義の作り直しは secretary-flow。
 requires_connectors:
   - server: AI_OSI_URI_Deploy
     provision: mcpb

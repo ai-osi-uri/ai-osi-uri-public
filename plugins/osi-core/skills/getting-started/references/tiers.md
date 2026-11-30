@@ -4,7 +4,7 @@
 > 段の意味：**0** は Plugins からインストールするだけ／**1** は Claude の Connectors で純正コネクタ（Gmail・Drive・Slack・Calendar・MoneyForward 等）を繋ぐ／**2** は AI OSI URI Deploy・Finance・Creative などの自社 MCP を繋ぐ。既定は**マネージド**（ツールポータルにログインし、コネクタの URL を Cowork に貼るだけ。アカウント作成も鍵も要らない）。自分の鍵で動かす人だけ `.mcpb` を入れて鍵を設定する（ダウンロード経路）。
 > 「公開」列は外部版（`build_external.py`）に含まれるか。
 
-## 0 段目：入れた瞬間に動く（コネクタ不要） — 56 本
+## 0 段目：入れた瞬間に動く（コネクタ不要） — 57 本
 
 | プラグイン | スキル | 必要なコネクタ | 公開 | 何をする |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@
 | osi-core | `work-principles` | — | ○ | どの仕事でも最初に読む、会社の「能動の決まり」（仕事の進め方の決まり） |
 | osi-deploy | `app-builder-container-export` | — | 内部 | 【コマンド専用・自動発火しない】任意スタックのフルスタックアプリ（フロント +自前バックエンド + DB）を、オンプレ App Builde… |
 | osi-deploy | `app-builder-export` | — | 内部 | 【コマンド専用・自動発火しない】アプリ仕様を、App Builder（ローカル版）が取り込める App Bundle（.appbuilder… |
-| osi-deploy | `app-builder-node-export` | — | 内部 | アプリを、オンプレの App Builder が Docker なしで動かせる「Node のアプリ」（.node-app.zip）として書き… |
+| osi-deploy | `app-builder-node-export` | — | 内部 | **PC の中だけで動かすアプリの標準の入口 |
 | osi-deploy | `app-manual` | — | ○ | 公開したアプリの「使い方マニュアル」を、実装（ルート・画面のラベル・サーバーアクション・メール文面・認証方式）から起こして pptx で作る… |
 | osi-deploy | `app-smoke-test` | — | ○ | デプロイ済みの URL を curl で叩いて HTTP レベルの動作確認をする |
 | osi-deploy | `aws-static-deploy` | — | ○ | GitHub に push 済みの静的サイト（HTML / Vite / Next.js export）を S3 + CloudFront … |
@@ -64,11 +64,14 @@
 | osi-sales | `persuasion-package` | — | ○ | 法人営業の重要提案について、対象企業の調査、決裁構造分析、社内推進戦略、説得文書、決裁者向けワンページ、独立ファクトチェックまでを一括で統括… |
 | osi-sales | `proposal-estimate` | — | ○ | 見積もり・スケジュール入り**詳細提案書（pptx）を単発生成する atomic スキル** |
 | osi-sales | `proposal-self-review` | — | ○ | 顧客向けの提案書・デモ・アプリ・資料などの「成果物」をユーザーに見せる前に、必ず通す自己レビューのゲート |
+| osi-secretary | `secretary-create` | — | ○ | 会社に AI 秘書を入れたい・秘書を使い始めたいと言われたときの案内 |
 
-## 1 段目：Claude の純正コネクタを繋げば動く（OAuth でワンクリック） — 25 本
+## 1 段目：Claude の純正コネクタを繋げば動く（OAuth でワンクリック） — 27 本
 
 | プラグイン | スキル | 必要なコネクタ | 公開 | 何をする |
 |---|---|---|---|---|
+| osi-backoffice | `hotel-yoyaku` | claude-in-chrome | ○ | 出張のホテルを、本人のブラウザで確定の手前まで進めるスキル |
+| osi-backoffice | `shinkansen-yoyaku` | claude-in-chrome | ○ | 新幹線・JR特急の予約を、本人のブラウザで確定の手前まで進めるスキル |
 | osi-core | `transcript-router` | plaud | ○ | 会議・商談・伴走セッションの文字起こしや長文メモが貼り付けられ、短い指示（「まとめて」「本質とTODOを出して」「議事録にして」「論点を出し… |
 | osi-deploy | `credential-handoff` | claude-in-chrome | ○ | デプロイやセットアップの途中で **鍵（トークン・API キー・秘密鍵・OAuth の認可）が要る**場面の受け渡しを、人の手を「値を運ぶ1… |
 | osi-docs | `architecture-proposal` | box | ○ | クライアントの既存構想（グランドデザイン／ADR／要件資料）を読み込み、自社がデリバリーパートナーとして「クラウド（GCP/AWS）上にどう… |
@@ -95,7 +98,7 @@
 | osi-sales | `session-review` | plaud | ○ | 「AI伴走（Claude / AI 導入支援）セッション」の文字起こしから、振り返りレビューを構造化して生成するスキル |
 | osi-sales | `shodan-prep` | box, plaud, web-fetch | ○ | 商談を「準備」と「振り返り」の両面で支援するスキル |
 
-## 2 段目：自社 MCP（Deploy / Finance / Creative 等）を繋ぐ（既定はマネージド＝URL を貼るだけ） — 70 本
+## 2 段目：自社 MCP（Deploy / Finance / Creative 等）を繋ぐ（既定はマネージド＝URL を貼るだけ） — 69 本
 
 | プラグイン | スキル | 必要なコネクタ | 公開 | 何をする |
 |---|---|---|---|---|
@@ -123,7 +126,7 @@
 | osi-deploy | `electron-scaffold-and-build` | AI_OSI_URI_Deploy | ○ | Electron の scaffold 生成 + electron-builder 設定注入 + GitHub Actions の matr… |
 | osi-deploy | `gcp-ops` | AI_OSI_URI_Deploy | ○ | Claude から GCP を REST 経由で操作する（gcp_health_check / gcp_api / bq_query） |
 | osi-deploy | `gh-create-repo-and-push` | AI_OSI_URI_Deploy | ○ | ローカル作業ディレクトリを新規 GitHub リポジトリに作って push する |
-| osi-deploy | `local-project-output` | AI_OSI_URI_Deploy | 内部 | アプリを **クラウドに出さず、ローカルフォルダに runnableなプロジェクト一式として書き出す** |
+| osi-deploy | `local-project-output` | AI_OSI_URI_Deploy | 内部 | **コードを自分で触る開発者向け**に、アプリをクラウドに出さず、ローカルフォルダに runnable なプロジェクト一式（Next.js … |
 | osi-deploy | `lovable-payments-golive` | Lovable, claude-in-chrome | ○ | **Lovable** で作られたアプリの内蔵決済（seamless Payments / Stripe）を、有効化からGo Live（本番… |
 | osi-deploy | `railway-deploy` | AI_OSI_URI_Deploy | ○ | アプリを **Railway にデプロイする** atomic スキル |
 | osi-deploy | `supabase-multitenant-rls` | AI_OSI_URI_Deploy | 内部 | Supabase + Next.js のマルチテナント SaaS に **Row Level Security 一式** を SQLマイグレ… |
@@ -167,5 +170,4 @@
 | osi-note | `note-setup` | AI_OSI_URI_note | ○ | note（note.com）を Claude から使えるようにするセットアップと、つながっているかの確かめ（ヘルスチェック） |
 | osi-sales | `discussion-prep` | obsidian | ○ | 「方向性ディスカッション（経営メンバーとの壁打ち）」に丸腰で臨まないための準備スキル |
 | osi-secretary | `secretary-care` | AI_OSI_URI_Deploy | ○ | できあがった AI 秘書の様子を見る・最新にするスキル |
-| osi-secretary | `secretary-create` | AI_OSI_URI_Deploy | ○ | 会社の AI 秘書（LINE で仕事を頼める秘書）を、使う人自身のアカウント（LINE 公式アカウント・Supabase・Vercel・Cl… |
 | osi-secretary | `secretary-flow` | AI_OSI_URI_Deploy | ○ | できあがった AI 秘書の業務定義（誰が・何をきっかけに・何をするか）を、社内の資料（Google ドライブ・Gmail の宛先と件名・On… |
