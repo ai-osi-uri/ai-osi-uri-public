@@ -98,6 +98,7 @@ URL のコネクタの `personal_line_status` が見えるときはこちら。�
 | `logout_local` | `personal_line_disconnect` |
 | `list_chats` / `get_unread_digest` / `get_messages` / `get_media` | `personal_line_list_chats` / `personal_line_unread_digest` / `personal_line_get_messages` / `personal_line_get_media` |
 | `find_contact` / `list_contacts` | `personal_line_find_contact` / `personal_line_list_contacts` |
+| （URL のコネクタだけ）グループを名前で探す | `personal_line_find_chat`（トーク一覧に出ない、しばらく投稿の無いグループも探せる。リモート MCP 0.177.0〜） |
 | `draft_message` / `send_draft` | `personal_line_draft_message` / `personal_line_send_draft` |
 | `draft_group` / `create_group` / `leave_chat` | `personal_line_draft_group` / `personal_line_create_group` / `personal_line_leave_chat` |
 
