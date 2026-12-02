@@ -63,7 +63,8 @@ DB・認証が必要なアプリのみ実行する。
 
 ### Step 4: マイグレーション適用
 
-`supabase_execute_sql` で DDL を実行する。
+**先にリポジトリの `supabase/migrations/` にマイグレーションのファイル（`<日時>_<内容>.sql`）として置き、そのファイルの中身を** `supabase_execute_sql` で実行する。
+会話の中だけで書いた SQL を流して終わりにしない（データベースを消したあと、GitHub から作り直せなくなる。gotchas.md の 20）。
 
 - テーブル作成、RLS ポリシー、インデックス、初期データを順に適用。
 - 各 SQL 文は冪等に書く（`CREATE TABLE IF NOT EXISTS` / `DO $$ ... $$`）。
