@@ -11,6 +11,20 @@
 5. **公開**：会社の GitHub の組織にリポジトリ `{{outreach.app_prefix}}-<slug>` を作り、公開先（Vercel の会社のチーム）につなぐ。リモートのコネクタなら `github_create_repo` → `github_put_files` → `vercel_create_project` → `vercel_get_deployment_status` で READY を待つ。手元でビルドが通ることを先に確かめる。
 6. 台帳に見本の URL・公開状態（公開中）・点検の結果を入れる。
 
+### 組み立ての手順（土台がひとつのリポジトリのとき）
+土台は「画面の作り（app/・components/・lib/store.ts・lib/types.ts）」と「会社ごとの設定（lib/config.ts）」に分かれている。会社ごとに替えるのは次の3つだけ。
+- `lib/config.ts`：`lib/types.ts` の `AppConfig` の形で書く（appName・forCompany・tagline・about・objects・seed・storageKey）。土台に入っている `lib/config.ts` が書き方の見本。`storageKey` は `<slug>-demo-v1`。
+- `docs/requirements.md`：上の 1 の要件定義。
+- `README.md`：1〜2行（誰向けの試作か・データはすべて見本）。
+
+手元で動かせるとき（Claude Code やシェルのある環境）：
+1. `github_download_folder`（`{{outreach.app_template_repo}}`）で土台を落として、新しいフォルダに展開する。
+2. 上の3つを書き換え、`npm install` → `npx next build` が通るまで設定を直す（土台の画面は直さない）。
+3. `github_create_repo`（名前 `{{outreach.app_prefix}}-<slug>`、会社の組織）→ フォルダを zip にして `github_upload_url` で上げ → `github_push_folder`（`dry_run: false`、`node_modules`・`.next` は除く）。
+4. `vercel_create_project`（会社のチーム）→ `vercel_get_deployment_status` で READY を確かめ、公開の URL を開いて画面が出ることを見る。
+
+手元で動かせないとき：`github_get_file` で土台のファイルを読み、3つを替えたものと一緒に `github_put_files` で新しいリポジトリに置く。ビルドは Vercel に任せ、失敗したら `vercel_get_build_logs` を読んで設定を直す。
+
 ## offer: one_pager（提案の1枚）
 相手の事業の1場面を見出しにし、「今こうしているところを、こう変えられそう」を1枚にまとめる。PDF にして、共有リンク（見るだけ）を手紙に入れる。資料の決まりは osi-docs に従う（余白を出さない・前向きに書く・抽象語を避ける）。
 
