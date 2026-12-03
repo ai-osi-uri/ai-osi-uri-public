@@ -1,6 +1,6 @@
 {
   "name": "osi-finance",
-  "version": "0.67.3",
+  "version": "0.67.4",
   "requires_connectors": [
     "Google Drive",
     "Gmail",
