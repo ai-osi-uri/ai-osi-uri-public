@@ -177,11 +177,12 @@ cloudflare_deploy_worker({ repo_dir })          // 非同期。すぐ返る
 cloudflare_enable_workers_dev({ script_name: "<app-name>" })
   → { url: "https://<app>.<subdomain>.workers.dev" }
 
-cloudflare_set_secret({ script_name, name: "ANTHROPIC_API_KEY", value: "..." })
+cloudflare_set_secret({ script_name, name: "ANTHROPIC_API_KEY", from_key: "anthropic" })
 ```
 
 Secret はコード側で `env.ANTHROPIC_API_KEY` として読める。**反映に再デプロイは不要**。
-ツールは値を出力に出さない。
+ツールは値を出力に出さない。鍵設定に預けた鍵は `from_key` で名前だけ渡す（値を会話に出さない）。
+API キー・トークンの形の値を `value` に書くと、道具が受け取らずに止まる。鍵設定に無い鍵は、本人に Cloudflare の画面で入れてもらう。
 
 ## Step 7: D1 スキーマ
 
