@@ -104,6 +104,7 @@ URL のコネクタの `personal_line_status` が見えるときはこちら。�
 | （URL のコネクタだけ）グループのメンバーを見る | `personal_line_list_members`（一人ずつ友だちかどうかも出る。リモート MCP 0.178.0〜） |
 | （URL のコネクタだけ）友だち追加 | `personal_line_draft_add_friend`（グループのメンバーから `chatId`＋`mid`、または `lineId`）→ 相手の名前を本人に見せて OK → `personal_line_add_friend`（0.178.0〜） |
 | （URL のコネクタだけ）グループに招待する・グループから外す | `personal_line_draft_group_members`（`action` が `invite` か `remove`）→ グループ名と対象の人を本人に見せて OK → `personal_line_update_group_members`（0.178.0〜。外すとトークに出てメンバー全員に見える） |
+| （URL のコネクタだけ）画像・ファイルを送る | 書類の置き場に置く（`files_upload_url` で上げる、または `files_put`）→ `personal_line_draft_file`（`to`・`file`）→ 宛先・ファイル名・大きさを本人に見せて OK → `personal_line_send_file`（0.217.0〜。1:1 とグループだけ。公式アカウントなど暗号なしの相手にはまだ送れない） |
 
 オープンチャットは URL のコネクタの道具で扱える（リモート MCP 0.130.0〜）。`personal_line_list_chats` に参加中のオープンチャット（`kind` が「オープンチャット」・`chatId` は `m…`）も出て、`personal_line_get_messages` で読み、`personal_line_draft_message` → 本人の OK → `personal_line_send_draft` で送る。送ると参加者の全員に見えるので、下書きを見せるときに人数も伝える。オープンチャットの画像やファイルの中身・メンション・退室は LINE アプリで行う。手元の拡張の道具はオープンチャットを扱わない。
 
