@@ -416,3 +416,5 @@ Slack が無い・投稿先が決まらない場合はスキップし、ユー�
 | `references/company-info.md` | 会社概要の組み方（値は osi-profile.md） | 会社概要セクション記述時 |
 | `references/caio-service.md` | 自社サービスの詳細説明（外部版には同梱しない。無ければ自社サービス説明の節を省くか、`{{company.business}}` を1文で載せる） | 自社サービス説明セクション記述時 |
 | `assets/sample-article.md` | 完成記事のサンプル（サンプル） | 記事の品質・トーン・構成の参考として |
+
+記事に合わせて動画を YouTube などで出すとき、出す先のチャンネルがまだ無ければ、osi-creative の `ai-video-production` の `references/publish-channel.md`（発信の場を用意する）の手順で用意する。

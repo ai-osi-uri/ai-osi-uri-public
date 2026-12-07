@@ -341,6 +341,8 @@ python3 scripts/make_subs.py \
 | composite_no_bgm.mp4 | BGMなし（別BGMに差し替え用） |
 | subtitles.srt | CapCut/YouTube/Premiere取り込み用 |
 
+出す先（YouTube チャンネルなど）がまだ無い・会社と個人のどちらで出すか決まっていないときは、`references/publish-channel.md`（発信の場を用意する）で確かめる。人に見せない動画は「限定公開」が既定。
+
 加えて累計コストを表示：
 
 ```
@@ -366,6 +368,7 @@ BGM: $0.20
 8. `references/drone-aerial-fpv.md` — ★ドローン空撮プリセットの詳細（ヒアリング→クリーン起点→6ビート→Seedance 2.0）
 9. `references/fix-ladder.md` — ★不合格カットの直し方（切る→引き直し→局所修正→起点画像を edit→end frame→分割→コンテに戻る）
 10. `references/character-consistency-pipeline.md` — ★キャラ／商品の一貫性モード（キービジュアル→設定シート→i2v。i2vは起点画像=1フレーム目の罠も）
+11. `references/publish-channel.md` — ★発信の場を用意する（会社か個人か・Workspace で YouTube がオンか・ブランドアカウント・ログイン台帳への記録・限定公開の既定）
 
 ## 必須スクリプト
 

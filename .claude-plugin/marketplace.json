@@ -14,7 +14,7 @@
       "name": "osi-creative",
       "source": "./plugins/osi-creative",
       "description": "AI 動画制作・日本語音声ナレーション（narration）と出資お礼メッセージ生成。汎用クリエイティブスキル集。",
-      "version": "0.12.4",
+      "version": "0.12.5",
       "category": "creative",
       "tags": [
         "ai-video",
@@ -30,7 +30,7 @@
       "name": "osi-sales",
       "source": "./plugins/osi-sales",
       "description": "営業ワークフロー。商談準備、提案、見積もり、案件管理、企業調査、決裁構造、社内推進戦略、決裁者向け説得パッケージまで一気通貫で扱う。",
-      "version": "0.17.0",
+      "version": "0.17.1",
       "category": "sales",
       "tags": [
         "proposal",
