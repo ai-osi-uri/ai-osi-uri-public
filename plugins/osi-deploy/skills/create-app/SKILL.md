@@ -53,7 +53,7 @@ label: アプリ・サイトを新しく作る
 5. **責務分離**: 本スキルは判定・順序制御・引き渡しに専念。実ビルドは atomic に委譲
 6. **既存資産活用**: 各パスの atomic スキルを組み合わせる
 7. **画面はオブジェクト基準・横幅いっぱい**: ナビ（サイドバー）に並べるのはオブジェクトの一覧だけ。「〜する」はそのオブジェクトの画面の中のボタン。「使い方・設定」はフッター。本文は画面の横幅いっぱいに使い、`max-width` で中央に寄せない → [references/screen-structure.md](references/screen-structure.md)
-8. **待ちは必ず見せる（必須・試作でも省かない）**: 画面遷移の進み具合バー（layout に `NavigationProgress`）、本文の「読み込み中…」（`app/loading.tsx`）、ボタンの処理中表示（`useFormStatus` で押せなくして文言を変える）の3つを必ずそろえる。押したのに何も起きない時間を作らない → [references/screen-structure.md](references/screen-structure.md) の「ローディング表示の入れ方」
+8. **待ちは必ず見せる（必須・試作でも省かない）**: 画面遷移の進み具合バー（layout に `NavigationProgress`）、本文の「読み込み中…」（`loading.tsx`。**サイドバーなどの枠は layout に置き、待ち表示は本文の場所だけを入れ替える**。枠を各画面の中に置くと、移るたびにサイドバーごと消える）、ボタンの処理中表示（`useFormStatus` で押せなくして文言を変える）の3つを必ずそろえる。押したのに何も起きない時間を作らない → [references/screen-structure.md](references/screen-structure.md) の「ローディング表示の入れ方」
 9. **一覧は全件を読まない（必須）**: どの一覧にも、はじめから検索欄とページ送り（既定 50 件）を付け、絞り込みはサーバ（DB）で行う。一覧の API は 1 ページ分と全件数だけ返す。検索・ページは URL に残す → [references/screen-structure.md](references/screen-structure.md) の「一覧の組み方」
 10. **詳細は決める場所でタブに分ける**: 1件の画面は自分の URL を持つ（ドロワーにしない）。項目が増えたら「誰が・どこで決める設定か」でタブに分け、先頭の「概要」に「いまの値・決まっている場所・どこで変えるか」を並べる。1 つの設定を変えられる場所は 1 か所だけ → [references/screen-structure.md](references/screen-structure.md) の「1件の画面（詳細）の組み方」
 11. **スクロールする場所は画面の高さに収める（必須）**: 表・一覧の中だけがスクロールする箱は、下端と横スクロールのつまみが必ず画面内に見える高さにする。外枠を「上の固定部分＋残り（`flex: 1; min-height: 0; overflow: auto`）」で組み、`calc(100vh - ◯px)` の決め打ちはしない。見出しの行と左端の列は貼りつける → [references/screen-structure.md](references/screen-structure.md) の「スクロールする場所の高さ」
