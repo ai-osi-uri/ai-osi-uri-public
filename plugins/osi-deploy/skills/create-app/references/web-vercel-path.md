@@ -146,6 +146,13 @@ Deploy 拡張の Stripe ツールを使用する（詳細は後述）。
 - お客様に納めるアプリは、お客様の鍵設定（お客様の会社）に預けた鍵を使う。当社の鍵を入れたまま納めない。
 - 入れたあとは `vercel_redeploy` で反映する。
 
+### Supabase の鍵をアプリに入れる（値は Claude を通さない・2026-12-15）
+
+`SUPABASE_SERVICE_ROLE_KEY`（全データを読み書きできる管理者の鍵）は、会話にもコードにも書かない。`supabase_get_api_keys` は値を返さない。
+`vercel_set_env` の `from_supabase`（`{ project_ref, key: "service_role" }`）で、サーバーの中で取り出して入れる。
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` も同じく `from_supabase`（`key: "anon"`）で入れてよい（公開してよい鍵なので、値を書いてもよい）。
+下の組み立て例の `SUPABASE_SERVICE_ROLE_KEY` は形を見せるためのもので、env_vars には入れず、作ったあとに `from_supabase` で入れる。
+
 ### 組み立て例
 
 ```json
