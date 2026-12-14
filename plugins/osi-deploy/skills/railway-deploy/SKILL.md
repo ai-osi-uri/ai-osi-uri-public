@@ -18,11 +18,12 @@ requires_connectors:
 label: Railwayに公開
 ---
 
-# Railway デプロイ（atomic / 拡張ツール版）
+# Railway デプロイ（atomic）
 
 push 済みの GitHub リポジトリ（または Docker イメージ）を受け取り、**Railway** で公開する。
-認証情報は **AI OSI URI Deploy 拡張（v1.35.0 以降）** が保持する Railway API Token を使う。
-`.env` は読まず、`railway login` も CLI もしない。拡張の `railway_*` ツールだけで完結する。
+`railway_*` の道具は **URL のコネクタ（{{company.name}} のコネクタ）にも、手元の Deploy 拡張（v1.35.0 以降）にも同じ名前である**。
+URL のコネクタが先：鍵はポータルの「鍵設定」に預けた Railway の API トークン（会社の鍵が先・作業中の会社の鍵だけを使う）。
+`.env` は読まず、`railway login` も CLI もしない。`railway_*` の道具だけで完結する（手元の PC は要らない）。
 
 ## どんなときに Railway を選ぶか
 
@@ -41,10 +42,16 @@ Dockerfile 前提）」なら Railway。フロントは Vercel に置き、バ�
 
 ## 前提（着手前に必ず）
 
-1. `health_check` の `railway.valid: true`（拡張 v1.35.0 以降が必要）
+1. 道具に `railway_health_check` があること
+   - URL のコネクタ：`health_check` の「Railway N 道具」が 0 なら、鍵が無い。`own-keys-setup` の手順で
+     「鍵設定」（`health_check` が返す鍵設定の URL）の
+     **会社の鍵**タブ →「Railway」に、Railway → Account Settings → Tokens で作ったトークンを預けてもらう。
+     会社の範囲に絞るなら Workspace に会社の Railway のワークスペースを選ぶ（全部触るなら「No workspace」）。
+     鍵の値はチャットに貼らせない。預けたあとは新しい会話で道具が出る
+   - 手元の Deploy 拡張：拡張設定の「Railway API Token」（拡張 v1.35.0 以降）。未設定なら `setup-deploy-environment`
 2. `railway_health_check` で `valid: true`、作成先にするワークスペースが一覧に出ることを確認
    - アカウントトークンなら全ワークスペースが出る。ワークスペーストークンならそのワークスペースだけ
-   - 未設定・無効 → `setup-deploy-environment` を案内して中断。**推測で進めない**
+   - 無効 → 鍵の作り直しを案内して中断。**推測で進めない**
 3. GitHub リポジトリからデプロイするなら、**Railway の GitHub App** がそのリポジトリに
    アクセスできること（https://github.com/apps/railway-app/installations/new）。
    org リポなら org 側でインストール・許可が要る。`railway_create_service` が
@@ -133,12 +140,20 @@ railway_deployment_status { service_id }
 | 前のデプロイに戻す | `railway_list_deployments` → `railway_deployment_action { action: "rollback", confirm: true }` |
 | 環境変数の変更 | `railway_set_variables`（変更で自動再デプロイ。止めるなら `skip_deploys: true`） |
 | コストを抑える | `railway_update_service { sleep_application: true }`（アクセスが無いと停止） |
-| ここに無い操作 | `railway_graphql`（ボリューム・環境の複製・PR 環境など） |
+| どのサービスが落ちたか分からない | `railway_get_environment_logs { project_id, filter: "@level:error" }`（全サービスのログをサービス名つきで） |
+| staging を作る | `railway_create_environment { project_id, name: "staging", source_environment: "production" }`（写した分だけ料金がかかる） |
+| データを残す（SQLite・アップロード） | `railway_create_volume { service_id, mount_path: "/data" }` → `railway_list_volumes` |
+| 直す・移す前の保険 | `railway_create_backup { volume_instance_id }` → `railway_list_backups` |
+| n8n などを足す | `railway_deploy_template { project_id, code: "n8n" }`（railway.com/template/＜code＞） |
+| ここに無い操作 | `railway_graphql`（リージョン・PR 環境・バックアップから戻す など） |
 
 ## 安全ルール
 
 - 削除（`railway_delete_service` / `railway_delete_project`）、`rollback` / `stop` / `cancel`、
-  変数の `replace: true` は **ユーザーの明示の指示があるときだけ** `confirm: true` で実行する
+  変数の `replace: true`、バックアップから戻す（`railway_graphql` の `volumeInstanceBackupRestore`）は
+  **ユーザーの明示の指示があるときだけ** `confirm: true` で実行する
+- 料金が増えるもの（プロジェクト・サービス・DB・ボリューム・環境の複製・テンプレートを作る）は、
+  何をどこに作るかを見せて OK をもらってから呼ぶ
 - 環境変数の値はチャットに出さない。`railway_list_variables` は既定で名前のみ。
   値の確認が本当に必要なときだけ `show_values: true`
 - シークレットの値はユーザーにチャットへ貼らせない。Railway ダッシュボードで直接
