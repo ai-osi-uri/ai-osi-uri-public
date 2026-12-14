@@ -43,7 +43,9 @@ Dockerfile 前提）」なら Railway。フロントは Vercel に置き、バ�
 ## 前提（着手前に必ず）
 
 1. 道具に `railway_health_check` があること
-   - URL のコネクタ：`health_check` の「Railway N 道具」が 0 なら、鍵が無い。`own-keys-setup` の手順で
+   - URL のコネクタ：`health_check` の「Railway N 道具」が 0 なら、まだつながっていない。`health_check` の手順に
+     「Railway とつなぐ」（`/keys/oauth/railway/start`）が出ていれば、それを開いて会社のワークスペースを選んで許可してもらう
+     （鍵は作らない・会社のワークスペースを選べば会社のつながり）。出ていなければ `own-keys-setup` の手順で
      「鍵設定」（`health_check` が返す鍵設定の URL）の
      **会社の鍵**タブ →「Railway」に、Railway → Account Settings → Tokens で作ったトークンを預けてもらう。
      会社の範囲に絞るなら Workspace に会社の Railway のワークスペースを選ぶ（全部触るなら「No workspace」）。
