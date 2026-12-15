@@ -1,8 +1,7 @@
 ---
 name: create-app
 description: |
-  自社が Claude から
-  **アプリを新規に作って公開する**ための唯一のオーケストレータ。Web（Vercel / AWS / Cloudflare / Railway）
+  **アプリ・LP・サイトを新しく作って公開する**ための唯一のオーケストレータ（旧名 deploy-app）。Web（Vercel / AWS / Cloudflare / Railway）
   ・Desktop（Electron）・ローカル出力（素のプロジェクト / コンテナ）に対応する。
   「アプリ作って」「LP 立ち上げて」「○○屋向けの在庫管理アプリ作って」
   「予約サイトを作って」「会員制のサブスク SaaS 作って」「業務系のシステム作って」
@@ -14,7 +13,7 @@ description: |
   前提で進めた結果モバイルと判明したときだけ Phase 4-M で委譲する。既存アプリの修正は
   `update-deploy`。**Lovable で作られたアプリの決済実装（Stripe 有効化・本番化）は
   `lovable-payments-golive` が直接受ける**（本スキルは Lovable プロジェクトの新規作成・
-  改修は扱わない）。旧名 deploy-app。
+  改修は扱わない）。
 requires_connectors:
   - server: AI_OSI_URI_Deploy
     provision: mcpb
@@ -161,7 +160,7 @@ Phase N:   完了レポート
 | `supabase_create_project` | `organization_id` と `db_pass` 以外は同じ。`project_slug` は稼働案件が 1 本なら省略可。以後の `supabase_*` は返ってきた `ref` で呼ぶ |
 | `from_extension`（`vercel_set_env`） | 使えない。値は `value` で渡す |
 | 案件台帳への登録 | 不要（`github_create_repo` / `vercel_create_project` / `supabase_create_project` が自動で「公開中のアプリ」に載せる） |
-| `[quota_exceeded:…]` / `[managed_disabled]` が返る | 上限・残高・利用権の停止。作業を止めて理由を伝え、運用者への相談を案内する（`usage_status` で残りが見える） |
+| `[quota_exceeded:…]` / `[managed_disabled]` が返る | 上限・残高・利用権の停止。作業を止めて理由を伝え、運用者への相談を案内する（`health_check` で残りが見える） |
 | `[quota_exceeded:projects]` / `[quota_exceeded:resources]`（お試しの枠：アプリ 2 本・GitHub 2・Vercel 2・Supabase（データベース）1。画像・動画は生成枠で `[quota_exceeded:generation]`）／本人が枠を超えて作りたい／Stripe の鍵が未登録 | お試し（マネージド）は体験用。`own-keys-setup` に渡し（やりたいこと `app`、決済なら `pay`）、鍵がそろって「自社アカウント」に切り替わったら、止まったところから続ける |
 
 リモートで**使えない**道具: `github_create_repo_and_push` / `github_push` / `github_clone` / `aws_terraform_*` / `mobile_*`（ローカル FS が要る）。Web-AWS・Desktop・Mobile パスはローカル経路でのみ実行できる。リモートでそれらを求められたら「この経路では Web-Vercel だけ」と伝える。

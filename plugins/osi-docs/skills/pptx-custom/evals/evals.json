@@ -1,0 +1,41 @@
+{
+  "skill_name": "pptx-custom",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "restyle",
+      "prompt": "このスライド、うちの体裁に整えて",
+      "expected_skill": "pptx-custom",
+      "expected_actions": [
+        "着手前チェックを読む",
+        "osi-profile の brand.* の配色・レイアウト規約で描く（未設定なら中立色）",
+        "日本語ビジネス文書の絶対ルールを守る"
+      ]
+    },
+    {
+      "id": "render-partner-color",
+      "prompt": "構成決まったからpptxに刷って。相手の会社の色で",
+      "expected_skill": "pptx-custom",
+      "expected_actions": [
+        "deck-composition の slide-plan.md を受け取って描く（構成は変えない）",
+        "相手企業の色で配色する",
+        "Collision Prevention で文字の重なりを防ぐ"
+      ]
+    },
+    {
+      "id": "company-template",
+      "prompt": "既存のpptxを社内テンプレの見た目に直して",
+      "expected_skill": "pptx-custom",
+      "expected_actions": [
+        "Reading Content で既存 pptx を読む",
+        "Editing Workflow で社内体裁に整える"
+      ]
+    },
+    {
+      "id": "not-for-composition",
+      "prompt": "スライドの構成から考えて。何枚でどの順に何を言うか",
+      "expected_skill": "deck-composition",
+      "negative_expected_skill": "pptx-custom"
+    }
+  ]
+}

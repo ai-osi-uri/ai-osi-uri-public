@@ -1,0 +1,43 @@
+{
+  "skill_name": "discussion-prep",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "kabeuchi",
+      "prompt": "経営メンバーとの壁打ち準備して",
+      "expected_skill": "discussion-prep",
+      "expected_actions": [
+        "ステップ1: 対象と狙いを特定する",
+        "ステップ2: vault（Obsidian）から過去の類似案件と判断パターンを引く",
+        "ステップ3: 企業と競合を軽く Web 調査する",
+        "ステップ4: 論点を3点に絞る（結論は出さない）",
+        "ステップ6: 1枚にまとめて返す"
+      ]
+    },
+    {
+      "id": "how-to-attack",
+      "prompt": "サンプル社、どう攻めるか考えたい",
+      "expected_skill": "discussion-prep",
+      "expected_actions": [
+        "ステップ3.5: 同じ困りごとの事例を引く",
+        "ステップ4: 論点を3点に絞る",
+        "ステップ5: 見せるもの（言葉／実物／動くもの）の叩き台を添える"
+      ]
+    },
+    {
+      "id": "direction-first",
+      "prompt": "提案の方向性をまず固めたい。論点3つくらいで",
+      "expected_skill": "discussion-prep",
+      "expected_actions": [
+        "ステップ4: 論点を最大3点に絞る",
+        "提案書（pptx）は作らない"
+      ]
+    },
+    {
+      "id": "not-for-customer-meeting",
+      "prompt": "客先との初回商談の準備して。期待値質問も",
+      "expected_skill": "shodan-prep",
+      "negative_expected_skill": "discussion-prep"
+    }
+  ]
+}

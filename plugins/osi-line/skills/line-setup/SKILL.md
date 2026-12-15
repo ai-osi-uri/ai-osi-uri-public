@@ -89,6 +89,7 @@ URL のコネクタの `personal_line_status` が見えるときはこちら。�
    返ってきた `portal_url`（ツールポータルの LINE のページ）で QR かメール → PIN でログインしてもらう（チャットで QR は出せない）。
    - 手元の拡張も使い続けるなら、ポータルの端末の種類は拡張と**別のもの**にする（拡張が Android なら iPad）。同じ種類だと片方がログアウトされる。
 3. ポータルで「ログインしました」と出たら（10 分以内に）`personal_line_connect` を呼ぶ。`line_login_handoff` → `login_from_portal` とは取り合いなので、サーバーでつなぐときは呼ばない。
+   - まだつないでいない人には、`personal_line_status` と `personal_line_connect` だけが見えている（読む・送る道具はつないだあとに出る。リモート MCP 2026-12-15〜）。つないだら、本人に新しい会話を始めてもらい、そこで読む・送る（同じ会話のままでは道具の一覧が変わらない）。
 4. 外すときは `personal_line_disconnect`（本人の OK のあと）。
 
 | 手元の拡張 | URL のコネクタ |

@@ -1,0 +1,53 @@
+{
+  "skill_name": "business-plan-builder",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "new-business-plan",
+      "prompt": "新規事業の事業計画作って",
+      "expected_skill": "business-plan-builder",
+      "expected_actions": [
+        "Step 0: インプット（会議メモ・構想・相手の資料）を把握する",
+        "Step 1: 要件をヒアリングする（1度に4問まで）",
+        "Step 1.5〜1.7: 読み手の言葉と問いの木を決め、章立てを問いの木から作る",
+        "Step 2: 財務モデルを数値の正本として作る",
+        "Step 6: pptx・docx・報告の数値を財務モデルに一致させる"
+      ]
+    },
+    {
+      "id": "fundraising",
+      "prompt": "資金調達用の事業計画、財務モデルとピッチもセットで",
+      "expected_skill": "business-plan-builder",
+      "expected_actions": [
+        "Step 2: financial-model-3statement で財務3表モデルを作り、資金トラフまで出す",
+        "Step 3: 投資家向けピッチを作る（数値は財務モデルに一致）",
+        "Step 3.5: 相手の立場で読む QA を通す"
+      ]
+    },
+    {
+      "id": "from-meeting-memo",
+      "prompt": "会議メモから事業計画に起こして",
+      "expected_skill": "business-plan-builder",
+      "expected_actions": [
+        "Step 0: 会議メモを読む",
+        "Step 1.5: その人が議事録で使った言葉を資料の語彙にする",
+        "Step 5.5: 論点・決定事項リストを作る"
+      ]
+    },
+    {
+      "id": "how-to-sell-app",
+      "prompt": "このアプリをどう売るかのたたき作って",
+      "expected_skill": "business-plan-builder",
+      "expected_actions": [
+        "事業主向けの戦略のたたき台として作る",
+        "数字には出どころ（相手の計画／当社試算）を付ける"
+      ]
+    },
+    {
+      "id": "not-for-model-only",
+      "prompt": "財務3表のエクセルモデルだけ作って。PLとBSとCF連動で",
+      "expected_skill": "financial-model-3statement",
+      "negative_expected_skill": "business-plan-builder"
+    }
+  ]
+}

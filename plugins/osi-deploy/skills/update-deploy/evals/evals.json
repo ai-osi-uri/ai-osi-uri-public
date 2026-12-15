@@ -1,5 +1,5 @@
 {
-  "name": "update-deploy",
+  "skill_name": "update-deploy",
   "evals": [
     {
       "id": "url-only-shared-app",
@@ -61,7 +61,7 @@
     {
       "id": "should-not-trigger-for-new-app",
       "prompt": "花屋向けの在庫管理アプリを新しく作って公開して",
-      "expected_skill": "deploy-app",
+      "expected_skill": "create-app",
       "negative_expected_skill": "update-deploy"
     },
     {

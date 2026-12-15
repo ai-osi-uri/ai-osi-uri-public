@@ -1,0 +1,65 @@
+{
+  "skill_name": "proposal-package",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "first-proposal-from-meeting",
+      "prompt": "サンプル株式会社の提案書作って。前回の打ち合わせの内容ベースで",
+      "expected_skill": "proposal-package",
+      "expected_actions": [
+        "ステップ0: 会社の議事録（ツールポータルの議事録・秘書の置き場）と案件フォルダの一次情報を先に読む",
+        "ステップ0.5: 何を作るべきかを1行で決める",
+        "ステップ1: 営業管理表でリードを特定し、未登録なら new-lead-registration で登録とフォルダ作成をする",
+        "ステップ1.5: initial（初回）か estimate（見積もり入り）かを判定する",
+        "ステップ4: 初回は storyline-gate → deck-composition → pptx-custom の順で作る（骨子の承認前に pptx を作らない）",
+        "ステップ7.5: 見せる前に proposal-self-review を通す"
+      ]
+    },
+    {
+      "id": "second-visit-deck",
+      "prompt": "明日訪問する山田商事さんの資料お願い。2回目で現場ヒアリングの続きです",
+      "expected_skill": "proposal-package",
+      "expected_actions": [
+        "ステップ0: 前回の会議の議事録を先に読む",
+        "ステップ0.7: 初回・2回目の位置づけを決める（2回目以降の訪問資料も本スキルで受ける）",
+        "会議の目的（その場で合意したいこと）から骨子を組む",
+        "ステップ5: 案件フォルダの 01_提案・見積 に置く"
+      ]
+    },
+    {
+      "id": "estimate-by-case-id",
+      "prompt": "案件ID 122 の提案準備、見積もり入りでお願いします",
+      "expected_skill": "proposal-package",
+      "expected_actions": [
+        "ステップ1: 案件IDで営業管理表の行を特定する",
+        "ステップ1.5: 価格・期間に踏み込むので estimate に振り分け、proposal-estimate を呼ぶ",
+        "v2-4 ゲート②: 価格3案・文面2版・約束を見せて OK をもらう",
+        "ステップ6: 営業管理表のステータスと最終接触日を更新する"
+      ]
+    },
+    {
+      "id": "voice-proposal-set",
+      "prompt": "えーとサンプル社向けに提案資料一式つくって、ドライブと営業管理表にも反映しといて",
+      "expected_skill": "proposal-package",
+      "expected_actions": [
+        "ステップ3: 案件フォルダを確保する（Drive が無ければ連結フォルダ）",
+        "ステップ4: 提案書を生成する",
+        "ステップ5: 01_提案・見積 配下に置く",
+        "ステップ6: 営業管理表を更新する",
+        "ステップ8: 結果を報告する"
+      ]
+    },
+    {
+      "id": "not-for-points-only",
+      "prompt": "サンプル社の商談の前に、何を聞くか論点だけ出して。資料はいらない",
+      "expected_skill": "shodan-prep",
+      "negative_expected_skill": "proposal-package"
+    },
+    {
+      "id": "not-for-self-review",
+      "prompt": "この提案書、お客さんに出す前に辛口で見直して",
+      "expected_skill": "proposal-self-review",
+      "negative_expected_skill": "proposal-package"
+    }
+  ]
+}

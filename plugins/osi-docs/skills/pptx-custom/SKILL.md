@@ -1,6 +1,6 @@
 ---
 name: pptx-custom
-description: "自社体裁（osi-profile の brand.* の配色・レイアウト規約。未設定なら中立色）または相手企業の色で .pptx を描画/整形する**描画エンジン**スキル。構成（どのスライドが何を言い、どう並ぶか）は deck-composition が決めた slide-plan.md を受け取る前提で、本スキルはそれをレイアウト・配色・図形・画像として綺麗に刷ることに専念する。社内テンプレで提案資料やピッチを刷る、既存 pptx を社内体裁に整える、business-plan-builder / architecture-proposal / proposal 系のオーケストレータから「pptx に刷る部品」として呼ばれる、といった場合に発動する。体裁不問の汎用的な .pptx の読み取り・抽出・変換は基盤 `pptx` スキルの担当。※ スライドの構成・順序・タイトルの言い切り（Action title）・章立ては deck-composition の責任で、本スキルは行わない。"
+description: "自社体裁（osi-profile の brand.* の配色・レイアウト規約。未設定なら中立色）または相手企業の色で .pptx を描画/整形する**描画エンジン**スキル。構成（どのスライドが何を言い、どう並ぶか）は deck-composition が決めた slide-plan.md を受け取る前提で、本スキルはそれをレイアウト・配色・図形・画像として綺麗に刷ることに専念する。社内テンプレで提案資料やピッチを刷る、既存 pptx を社内体裁に整える、business-plan-builder / architecture-proposal / proposal 系のオーケストレータから「pptx に刷る部品」として呼ばれる、といった場合に発動する。「うちの体裁に整えて」「pptx に刷って」「相手の会社の色で作って」「社内テンプレの見た目に直して」など。体裁不問の汎用的な .pptx の読み取り・抽出・変換は基盤 `pptx` スキルの担当。※ スライドの構成・順序・タイトルの言い切り（Action title）・章立ては deck-composition の責任で、本スキルは行わない。"
 requires_connectors:
   # 任意：画像生成を使うときだけ（無ければ画像なし・図形とテキストで刷る）
   - server: ai-osi-uri-creative

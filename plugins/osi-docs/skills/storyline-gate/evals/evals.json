@@ -1,0 +1,41 @@
+{
+  "skill_name": "storyline-gate",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "skeleton-first",
+      "prompt": "まず骨子作って。いきなりスライドじゃなくて",
+      "expected_skill": "storyline-gate",
+      "expected_actions": [
+        "目的の階層を書き出してから骨子の5要素（決裁の構造・コアメッセージ・論理の骨子・見せるもの・落とし穴）を埋める",
+        "1枚ずつの骨子をタイトル／メッセージの対で書く",
+        "storyline.md にまとめ、承認ゲートで人の OK をもらう（承認前に pptx を作らない）"
+      ]
+    },
+    {
+      "id": "storyline",
+      "prompt": "ストーリーライン引いて",
+      "expected_skill": "storyline-gate",
+      "expected_actions": [
+        "コアメッセージを一文で言い切る",
+        "現在地から Yes までの最小ステップで論理の骨子を作る",
+        "承認ゲートで OK をもらう"
+      ]
+    },
+    {
+      "id": "core-message",
+      "prompt": "何を言うか先に整理したい。提案の軸を決めたい",
+      "expected_skill": "storyline-gate",
+      "expected_actions": [
+        "決裁の構造（誰が・いま何を思っていて・Yes に何が要るか）を書く",
+        "コアメッセージを一文にする"
+      ]
+    },
+    {
+      "id": "not-for-drawing",
+      "prompt": "この構成でpptxに刷って。うちの色で",
+      "expected_skill": "pptx-custom",
+      "negative_expected_skill": "storyline-gate"
+    }
+  ]
+}

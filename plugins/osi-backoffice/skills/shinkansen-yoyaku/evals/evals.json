@@ -1,0 +1,52 @@
+{
+  "skill_name": "shinkansen-yoyaku",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "tomorrow",
+      "prompt": "明日の新幹線取って",
+      "expected_skill": "shinkansen-yoyaku",
+      "expected_actions": [
+        "1. カレンダーの予定から行き先と便を調べる（聞く前に調べる）",
+        "0. 行き先で、えきねっと（東日本）かスマートEX（東海道・山陽・九州）かを決める",
+        "2. 空席と金額を見せて購入の OK をもらう",
+        "3. ログインを先に本人に済ませてもらう",
+        "4. 確定の手前まで進め、5. 確定は本人が押す",
+        "6. メールで中身を確かめ、カレンダーに予約番号・列車・席を書き足す"
+      ]
+    },
+    {
+      "id": "osaka-ticket",
+      "prompt": "大阪までの切符取っといて",
+      "expected_skill": "shinkansen-yoyaku",
+      "expected_actions": [
+        "スマートEX で取る",
+        "購入の OK をもらってから進める"
+      ]
+    },
+    {
+      "id": "ekinet",
+      "prompt": "えきねっとで仙台行き押さえて",
+      "expected_skill": "shinkansen-yoyaku",
+      "expected_actions": [
+        "えきねっと（新幹線eチケット）で取る",
+        "パスワード・認証コード・カード番号は Claude が入れない"
+      ]
+    },
+    {
+      "id": "trip-both",
+      "prompt": "出張の新幹線とホテル取って",
+      "expected_skill": "shinkansen-yoyaku",
+      "expected_actions": [
+        "先にこのスキルで新幹線を取る",
+        "続けて hotel-yoyaku でホテルを取る"
+      ]
+    },
+    {
+      "id": "not-for-hotel",
+      "prompt": "大阪で1泊ホテル取って",
+      "expected_skill": "hotel-yoyaku",
+      "negative_expected_skill": "shinkansen-yoyaku"
+    }
+  ]
+}

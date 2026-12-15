@@ -1,0 +1,53 @@
+{
+  "skill_name": "meeting-minutes",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "minutes-today",
+      "prompt": "今日のサンプル社との打ち合わせ、議事録にして",
+      "expected_skill": "meeting-minutes",
+      "expected_actions": [
+        "Step 1: 案件を特定する",
+        "Step 2-A: 会社の議事録DB（秘書の置き場）から文字起こしを取る。無ければ Plaud・貼り付け",
+        "Step 3: サマリ・次アクション・相手の重要発言・営業状況の判断に構造化する",
+        "Step 4: ユーザーに確認する",
+        "Step 5: docx を作り、案件フォルダに置く"
+      ]
+    },
+    {
+      "id": "plaud-to-minutes",
+      "prompt": "Plaudの文字起こしを議事録に",
+      "expected_skill": "meeting-minutes",
+      "expected_actions": [
+        "Step 2-B: Plaud から文字起こしを取る",
+        "Step 3: 構造化する",
+        "Step 5: docx を生成する"
+      ]
+    },
+    {
+      "id": "update-sales-status",
+      "prompt": "商談の結果を営業管理表に反映して",
+      "expected_skill": "meeting-minutes",
+      "expected_actions": [
+        "Step 3: 議事録から営業状況（ステータス・確度・次アクション・期日・金額）を判断する",
+        "Step 8: 書く内容を見せて OK をもらってから営業管理表に書く"
+      ]
+    },
+    {
+      "id": "from-secretary-db",
+      "prompt": "秘書のDBから昨日の議事録とってまとめて",
+      "expected_skill": "meeting-minutes",
+      "expected_actions": [
+        "Step 2-A: 会社の議事録DB（秘書の置き場）から取る",
+        "Step 3: 構造化する",
+        "Step 7.5: 最終接触日と議事録リンクを更新する"
+      ]
+    },
+    {
+      "id": "not-for-session-review",
+      "prompt": "今日の伴走セッションの振り返りまとめて、宿題と次回のアジェンダも",
+      "expected_skill": "session-review",
+      "negative_expected_skill": "meeting-minutes"
+    }
+  ]
+}

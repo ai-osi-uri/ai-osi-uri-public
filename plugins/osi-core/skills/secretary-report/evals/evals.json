@@ -1,0 +1,41 @@
+{
+  "skill_name": "secretary-report",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "report",
+      "prompt": "秘書に報告しといて",
+      "expected_skill": "secretary-report",
+      "expected_actions": [
+        "何をやったか・どこまで済んだか・次に誰が何をするかを3〜5行で書く",
+        "secretary_report で秘書の件に書き込む",
+        "お金の数字・社外秘は書かない",
+        "返ってきた secretary_said を1行で伝える"
+      ]
+    },
+    {
+      "id": "progress",
+      "prompt": "進捗を秘書に入れて",
+      "expected_skill": "secretary-report",
+      "expected_actions": [
+        "secretary_report を呼ぶ",
+        "当てはまる件が無いと言われたら候補から選ぶか、作るかを1回だけ聞く"
+      ]
+    },
+    {
+      "id": "record",
+      "prompt": "この作業、秘書に記録しておいて",
+      "expected_skill": "secretary-report",
+      "expected_actions": [
+        "1つの作業につき1回報告する",
+        "成果物のリンクは links に入れる"
+      ]
+    },
+    {
+      "id": "not-for-care",
+      "prompt": "秘書が返事しないんだけど、様子見て",
+      "expected_skill": "secretary-care",
+      "negative_expected_skill": "secretary-report"
+    }
+  ]
+}

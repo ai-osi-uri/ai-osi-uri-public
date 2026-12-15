@@ -1,6 +1,6 @@
 {
   "name": "osi-sales",
-  "version": "0.17.1",
+  "version": "0.17.2",
   "requires_connectors": [
     "Google Drive"
   ],

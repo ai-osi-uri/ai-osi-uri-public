@@ -1,0 +1,54 @@
+{
+  "skill_name": "contract-send",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "check-and-send",
+      "prompt": "契約書アップしたのでチェックして送って",
+      "expected_skill": "contract-send",
+      "expected_actions": [
+        "Step 1: 契約書を取り込む",
+        "Step 2: 4観点（基本項目・金額期間条件・リスク条項・雛形との差分）でチェックして見せる",
+        "Step 3: 署名者を抽出して確認する",
+        "Step 3.5: 送付方向（自社から送る／先方が送る）を選ぶ",
+        "Step 4: AI電子契約（esign_*）で下書きを作る",
+        "Step 5: 宛先と書類を見せて OK をもらってから送る"
+      ]
+    },
+    {
+      "id": "nda-esign",
+      "prompt": "このNDA、電子署名で送りたい",
+      "expected_skill": "contract-send",
+      "expected_actions": [
+        "Step 2: 内容チェック",
+        "Step 4: AI電子契約で下書き",
+        "Step 5: 見せて OK で送る"
+      ]
+    },
+    {
+      "id": "outsourcing",
+      "prompt": "業務委託契約を電子契約で回して",
+      "expected_skill": "contract-send",
+      "expected_actions": [
+        "Step 3: 署名者の抽出と確認",
+        "Step 5: OK をもらう前に送らない",
+        "Step 6: 記録する"
+      ]
+    },
+    {
+      "id": "docusign-word",
+      "prompt": "DocuSignで送って",
+      "expected_skill": "contract-send",
+      "expected_actions": [
+        "DocuSign からは移行済みなので AI電子契約で送ると伝える",
+        "Step 2〜5 の流れで送る"
+      ]
+    },
+    {
+      "id": "not-for-nda-draft",
+      "prompt": "サンプル社とのNDA、雛形から作って",
+      "expected_skill": "nda-creation",
+      "negative_expected_skill": "contract-send"
+    }
+  ]
+}

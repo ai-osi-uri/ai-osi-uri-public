@@ -85,7 +85,7 @@ label: はじめての案内
      プロジェクトのファイルや Google ドライブに `osi-profile.md` が既にあれば、それを「既にある」として扱う（作り直さない）。
      あとでデスクトップアプリでフォルダをつないだら、同じ「osi-core のセットアップをはじめる」でフォルダの雛形だけ足せる、と最後に 1 行添える
 2. `python3 scripts/init_kit.py --root <連結フォルダ（フォルダなしなら作業場所の osi-kit/）> --status` で、`osi-profile.md` の有無と直下のフォルダ一覧を取る
-3. 見えているツール名から、繋がっているコネクタを列挙する（AI OSI URI（マネージドのカスタムコネクタ。`health_check` / `whoami` / `list_projects` / `usage_status` と Deploy の道具が見える）/ AI OSI URI Deploy / AI OSI URI Finance / AI OSI URI Creative / Gmail / Slack / Google Drive / Calendar / MoneyForward / DocuSign / Plaud / Obsidian）。**どれも必須ではない**。このスキル自体はコネクタ無しで動く
+3. 見えているツール名から、繋がっているコネクタを列挙する（AI OSI URI（マネージドのカスタムコネクタ。`health_check` / `whoami` / `list_projects` と Deploy の道具が見える）/ AI OSI URI Deploy / AI OSI URI Finance / AI OSI URI Creative / Gmail / Slack / Google Drive / Calendar / MoneyForward / DocuSign / Plaud / Obsidian）。**どれも必須ではない**。このスキル自体はコネクタ無しで動く
 
 `osi-profile.md` が**既にある**場合は Step 2〜3 を飛ばし、Step 4（実測）・Step 4b（Chrome。入っていれば確かめるだけ）・Step 4c（プラグイン。そろっていれば確かめるだけ）・Step 4d（議事録パートナー。入っていれば確かめるだけ）・Step 4e（Claude 以外の AI のときだけ。先回りが入っていれば確かめるだけ）と Step 5（最初の仕事）だけ行う。Claude 以外の AI では Step 4b・4c を飛ばす（§0）。
 **同じ会話で最初の仕事をもう済ませていたら（貼り付け文のセットアップで済んだ場合など）、Step 5 は飛ばす。**不足キー（雛形にあってプロファイルに無いキー）があれば追記を提案する。

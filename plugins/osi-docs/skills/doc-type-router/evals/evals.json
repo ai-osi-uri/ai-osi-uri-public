@@ -1,0 +1,40 @@
+{
+  "skill_name": "doc-type-router",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "kikakusho",
+      "prompt": "企画書作って",
+      "expected_skill": "doc-type-router",
+      "expected_actions": [
+        "読み手がこの資料を見て何を決めるかから型を選ぶ（企画書・顧客向け提案・社内会議／稟議・定例報告）",
+        "型の指示を doc-type.md にまとめる",
+        "storyline-gate → deck-composition → pptx-custom に渡す（自分では骨子も描画もしない）"
+      ]
+    },
+    {
+      "id": "make-it-a-doc",
+      "prompt": "この話を資料にして",
+      "expected_skill": "doc-type-router",
+      "expected_actions": [
+        "型を選ぶ。当てはまらないときは候補を2つに絞って読み手が何を決めるかを1回だけ聞く",
+        "doc-type.md を作って3工程に渡す"
+      ]
+    },
+    {
+      "id": "board-meeting",
+      "prompt": "取締役会用の資料作りたいんだけど、どんな資料にすればいい？",
+      "expected_skill": "doc-type-router",
+      "expected_actions": [
+        "社内会議・稟議の型を選ぶ",
+        "storyline-gate の社内会議・稟議向けの骨子と deck-composition の社内会議向けの標準形を指定して渡す"
+      ]
+    },
+    {
+      "id": "not-for-lead-proposal",
+      "prompt": "サンプル社向けの提案資料、見積もり入りで作って営業管理表にも反映して",
+      "expected_skill": "proposal-package",
+      "negative_expected_skill": "doc-type-router"
+    }
+  ]
+}

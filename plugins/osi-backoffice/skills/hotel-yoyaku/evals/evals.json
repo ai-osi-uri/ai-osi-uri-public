@@ -1,0 +1,42 @@
+{
+  "skill_name": "hotel-yoyaku",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "hotel",
+      "prompt": "ホテル取って",
+      "expected_skill": "hotel-yoyaku",
+      "expected_actions": [
+        "1. カレンダーの予定から行き先と日付を読む",
+        "2. 本人が使っている予約サイトで候補を3つ出し、金額とキャンセルの期限を見せる",
+        "3. 選んでもらい、ログインを先に済ませてもらう",
+        "4. 確定の手前まで進め、5. 確定は本人が押す",
+        "6. 完了画面の時点でカレンダーに宿泊の予定（予約番号・アカウント）を書く"
+      ]
+    },
+    {
+      "id": "osaka-one-night",
+      "prompt": "大阪で1泊取って",
+      "expected_skill": "hotel-yoyaku",
+      "expected_actions": [
+        "候補を3つ出す",
+        "確定は本人が押す"
+      ]
+    },
+    {
+      "id": "where-is-hotel",
+      "prompt": "今日のホテルどこ？予約できてる？",
+      "expected_skill": "hotel-yoyaku",
+      "expected_actions": [
+        "予約を探すときの手順に入る",
+        "予約の有無は予約サイトとメールを正として確かめる（カレンダーだけで無いと言わない）"
+      ]
+    },
+    {
+      "id": "not-for-train",
+      "prompt": "東京から名古屋の新幹線を取って",
+      "expected_skill": "shinkansen-yoyaku",
+      "negative_expected_skill": "hotel-yoyaku"
+    }
+  ]
+}

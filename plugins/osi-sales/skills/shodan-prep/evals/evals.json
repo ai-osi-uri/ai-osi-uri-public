@@ -1,0 +1,53 @@
+{
+  "skill_name": "shodan-prep",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "prep-tomorrow",
+      "prompt": "明日のサンプル社の商談準備して",
+      "expected_skill": "shodan-prep",
+      "expected_actions": [
+        "モード判定で PREP モードにする",
+        "Step P1: 対象リードを特定する",
+        "Step P2: 顧客をリサーチする",
+        "Step P3: 初回チェックリストを顧客別に翻訳する",
+        "Step P4: 論点・期待値質問リスト・チェックリストの準備シートを出す（議事録や提案書は作らない）"
+      ]
+    },
+    {
+      "id": "first-meeting-points",
+      "prompt": "来週の初回の打ち合わせ、何を握ればいい？論点出して",
+      "expected_skill": "shodan-prep",
+      "expected_actions": [
+        "PREP モード",
+        "顧客別の論点と期待値質問リストを出す"
+      ]
+    },
+    {
+      "id": "expectation-questions",
+      "prompt": "期待値質問リスト作って",
+      "expected_skill": "shodan-prep",
+      "expected_actions": [
+        "PREP モード",
+        "Step P4: 期待値質問リストを準備シートとして出す"
+      ]
+    },
+    {
+      "id": "extract-from-plaud",
+      "prompt": "Plaudの文字起こしから、初回で握れたことと失敗したこと抜き出してチェックリスト育てて",
+      "expected_skill": "shodan-prep",
+      "expected_actions": [
+        "モード判定で EXTRACT モードにする",
+        "Step E1: 文字起こしを取得する",
+        "Step E2: 初回チェックリストで採点する",
+        "Step E4: チェックリストの更新案を見せ、確認のうえで反映する"
+      ]
+    },
+    {
+      "id": "not-for-minutes",
+      "prompt": "今日の商談を議事録にして営業管理表も更新しといて",
+      "expected_skill": "meeting-minutes",
+      "negative_expected_skill": "shodan-prep"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 対象プラグイン: osi-creative, osi-sales, osi-docs, osi-deploy, osi-mobile-deploy, osi-knowledge, osi-finance, osi-core, osi-backoffice, osi-secretary, osi-marketing, osi-line, osi-note
 
-以下の 105 箇所に要注意語が残っています。publish 前に人手で確認してください（自動削除は文書を壊すため行いません）。
+以下の 111 箇所に要注意語が残っています。publish 前に人手で確認してください（自動削除は文書を壊すため行いません）。
 
 | ファイル | 行 | 語 | 抜粋 |
 |---|---|---|---|
@@ -18,6 +18,7 @@
 | plugins/osi-sales/skills/shodan-prep/references/extraction-guide.md | 22 | Plaud | - Plaud 特有のクセ（句読点が少ない・話者ラベルが曖昧・聞き間違い）に注意。数字や固有名は怪しければ |
 | plugins/osi-sales/skills/shodan-prep/references/initial-checklist.md | 4 | Plaud | 商談 **後** は Plaud 文字起こしから「握れた / 失敗した」を判定する採点軸として使う。 |
 | plugins/osi-sales/skills/shodan-prep/references/initial-checklist.md | 8 | Plaud | > 高契約率の成功パターン）から組んでいる。代表 3〜5 件の Plaud 文字起こしを投入するたびに、 |
+| plugins/osi-sales/skills/shodan-prep/evals/evals.json | 37 | Plaud | "prompt": "Plaudの文字起こしから、初回で握れたことと失敗したこと抜き出してチェックリスト育てて", |
 | plugins/osi-sales/skills/session-review/SKILL.md | 58 | Plaud | - **必須**: 伴走セッションの文字起こし（Plaud 等。話者ラベル付き／なしの両対応）。 |
 | plugins/osi-sales/skills/session-review/SKILL.md | 59 | Plaud | - **取得はまず Plaud MCP から**：コネクタ（`list_files` / `get_transcript` 等）が |
 | plugins/osi-sales/skills/proposal-package/SKILL.md | 65 | Plaud | \| Plaud \| デモ後の文字起こしは貼り付けで受ける \| |
@@ -63,6 +64,9 @@
 | plugins/osi-sales/skills/meeting-minutes/references/transcript-parsing.md | 90 | Plaud | Plaud → Gmail の自動転送を設定している運用向け。Gmail 検索（`search_threads`）で |
 | plugins/osi-sales/skills/meeting-minutes/references/transcript-parsing.md | 100 | Plaud | `AskUserQuestion` で「Plaud の文字起こしを貼り付けてください（または録音名・日付を |
 | plugins/osi-sales/skills/meeting-minutes/references/transcript-parsing.md | 105 | Plaud | ## 2. 文字起こしの特徴と対処（Plaud 由来・議事録DB由来とも共通） |
+| plugins/osi-sales/skills/meeting-minutes/evals/evals.json | 11 | Plaud | "Step 2-A: 会社の議事録DB（秘書の置き場）から文字起こしを取る。無ければ Plaud・貼り付け", |
+| plugins/osi-sales/skills/meeting-minutes/evals/evals.json | 19 | Plaud | "prompt": "Plaudの文字起こしを議事録に", |
+| plugins/osi-sales/skills/meeting-minutes/evals/evals.json | 22 | Plaud | "Step 2-B: Plaud から文字起こしを取る", |
 | plugins/osi-sales/skills/new-lead-registration/scripts/ledger.py | 77 | 共有ドライブ | os.path.expanduser("~/Library/CloudStorage/GoogleDrive-*/共有ドライブ/*/osi-profile.md"), |
 | plugins/osi-creative/skills/ai-video-production/references/hook-insight.md | 57 | CAIO | この一言だと、B4（会社にひとりAIの意思決定者を置く＝CAIO）がそのまま答えになる。 |
 | plugins/osi-creative/skills/vp-corporate-card/SKILL.md | 8 | Plaud | connector_prose_ok:  # Plaud は「音声の入手経路の例」。このスキルが呼ぶわけではない |
@@ -98,13 +102,15 @@
 | plugins/osi-deploy/skills/setup-deploy-environment/SKILL.md | 24 | 共有ドライブ | > 旧版は `.deploy-credentials/.env` にトークンを書き込んでいたが、平文・共有ドライブ同期・ |
 | plugins/osi-deploy/skills/setup-deploy-environment/SKILL.md | 30 | 共有ドライブ | （社内手順：共有ドライブ「環境構築キット」参照） |
 | plugins/osi-deploy/skills/update-deploy/SKILL.md | 110 | GITHUB_ORG | \| `repo_owner` \| `ai-osi-uri` または個人 username \| 既定は GITHUB_ORG / GITHUB_USERNAME \| |
-| plugins/osi-core/skills/getting-started/SKILL.md | 88 | Plaud | 3. 見えているツール名から、繋がっているコネクタを列挙する（AI OSI URI（マネージドのカスタムコネクタ。`health_check` / `whoami` / `list_projects` / `usage_status` と  |
+| plugins/osi-core/skills/getting-started/SKILL.md | 88 | Plaud | 3. 見えているツール名から、繋がっているコネクタを列挙する（AI OSI URI（マネージドのカスタムコネクタ。`health_check` / `whoami` / `list_projects` と Deploy の道具が見える）/  |
 | plugins/osi-core/skills/getting-started/SKILL.md | 142 | Plaud | \| MoneyForward / DocuSign / Plaud / Obsidian \| 軽い読み取り 1 回 \| 同上 \| |
 | plugins/osi-core/skills/getting-started/references/tiers.md | 93 | Plaud | \| osi-sales \| `meeting-minutes` \| slack, box, plaud \| ○ \| 商談議事録を文字起こし（会社の議事録DB＝秘書の置き場、または Plaud）から自動生成し、Drive の `03_制作・成 |
 | plugins/osi-core/skills/transcript-router/SKILL.md | 36 | Plaud | - **テキストが貼られていなくても**、「今日の○○の録音を」「さっきの Plaud を」のように |
 | plugins/osi-core/skills/transcript-router/SKILL.md | 37 | Plaud | Plaud 録音を指す一言が来ている（→ 下の「Plaud MCP からの取得」で先に本文を確保してから判定） |
 | plugins/osi-core/skills/transcript-router/SKILL.md | 39 | Plaud | ## Plaud MCP からの取得（貼り付け不要の入口） |
 | plugins/osi-core/skills/transcript-router/SKILL.md | 40 | Plaud | Plaud MCP コネクタ（`list_files` / `get_transcript` 等）が利用可能なら、文字起こしの |
+| plugins/osi-core/skills/transcript-router/evals/evals.json | 17 | Plaud | "prompt": "さっきのPlaudの録音、次に何を話すか論点出して", |
+| plugins/osi-core/skills/transcript-router/evals/evals.json | 20 | Plaud | "Plaud の list_files / get_transcript で文字起こしを先に取る", |
 | plugins/osi-core/workflows/README.md | 8 | Plaud | \| 1 \| [商談録音 → 提案書](01-shodan-to-proposal.md) \| 「○○社の録音、提案まで持っていって」 \| 1（議事録に Plaud/Drive）→ 0 \| 60〜90 分 \| |
 | plugins/osi-core/workflows/01-shodan-to-proposal.md | 7 | Plaud | - 文字起こし（Plaud / 会議ツール / 手書きメモ） |
 | plugins/osi-backoffice/skills/contract-send/references/storage-and-naming.md | 3 | 共有ドライブ | 契約の正本は Drive の**契約書フォルダ**（`{契約書ルート}`）。マウント済み共有ドライブに書くと Drive に同期される。 |

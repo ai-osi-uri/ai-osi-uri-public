@@ -1,0 +1,40 @@
+{
+  "skill_name": "transcript-router",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "paste-and-summarize",
+      "prompt": "さっきの会議の文字起こし貼ります。本質とTODO出して\n\n山田：来月から新しい受付の仕組みを試したいんですよね。\n佐藤：まずは問い合わせの件数を数えるところからですかね。\n山田：そうですね、あと見積もりの出し方も見直したい。",
+      "expected_skill": "transcript-router",
+      "expected_actions": [
+        "貼られた内容と一言から目的を判定する（判定ロジックを上から評価）",
+        "議事録・TODO が目的なら、商談なら meeting-minutes、伴走なら session-review に振り分ける",
+        "宛先スキルが無いときは、その趣旨でその場で成果物を出す"
+      ]
+    },
+    {
+      "id": "plaud-points",
+      "prompt": "さっきのPlaudの録音、次に何を話すか論点出して",
+      "expected_skill": "transcript-router",
+      "expected_actions": [
+        "Plaud の list_files / get_transcript で文字起こしを先に取る",
+        "次回の準備が目的なので、社内なら discussion-prep、顧客なら shodan-prep に振り分ける"
+      ]
+    },
+    {
+      "id": "how-do-you-read",
+      "prompt": "この会議やばい？どう思う？\n\n田中：正直、予算は来期まで出ないと思います。\n鈴木：でも現場は今すぐ欲しいって言ってますよ。",
+      "expected_skill": "transcript-router",
+      "expected_actions": [
+        "解釈・評価が目的なのでスキルは呼ばない",
+        "事実→解釈→留意点→次の一手で読みを返す"
+      ]
+    },
+    {
+      "id": "not-for-named-minutes",
+      "prompt": "サンプル社との商談を議事録にして営業管理表を更新して",
+      "expected_skill": "meeting-minutes",
+      "negative_expected_skill": "transcript-router"
+    }
+  ]
+}

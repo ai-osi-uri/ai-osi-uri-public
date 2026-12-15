@@ -1,0 +1,50 @@
+{
+  "skill_name": "meeting-ready-check",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "ready-tomorrow",
+      "prompt": "明日の準備はできてる？",
+      "expected_skill": "meeting-ready-check",
+      "expected_actions": [
+        "対象：自分が営業している明日の商談・デリバリーをカレンダーから拾う",
+        "secretary_prep で会議の準備の状態を読む",
+        "確定していないものと、次にやる段階（草案・話す内容・確認・確定）を示す"
+      ]
+    },
+    {
+      "id": "confirm-prep",
+      "prompt": "この商談の準備を確定させて",
+      "expected_skill": "meeting-ready-check",
+      "expected_actions": [
+        "理解 → 骨子 → 具体 → 見せ方 → 作る の順で問いを立てて答える",
+        "相手に見せる pptx と、ノートに話す内容を入れた社内用 pptx の2つにそろえる",
+        "営業の責任者の確認をもらって確定にし、secretary_prep に残す"
+      ]
+    },
+    {
+      "id": "notes-into-slides",
+      "prompt": "話す内容をスライドのノートに入れて",
+      "expected_skill": "meeting-ready-check",
+      "expected_actions": [
+        "各スライドのノートに話す内容を書く（ノートの書き方に従う）",
+        "社内用 pptx として保存する"
+      ]
+    },
+    {
+      "id": "run-check",
+      "prompt": "準備の点検回して。やった気がするけど終わってるか分からない",
+      "expected_skill": "meeting-ready-check",
+      "expected_actions": [
+        "カレンダーから対象の会議を拾い、secretary_prep で段階を確かめる",
+        "確定していないものを担当者と確認役に示す"
+      ]
+    },
+    {
+      "id": "not-for-making-deck",
+      "prompt": "明日の商談で使う提案書を作って",
+      "expected_skill": "proposal-package",
+      "negative_expected_skill": "meeting-ready-check"
+    }
+  ]
+}

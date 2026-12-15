@@ -1,0 +1,60 @@
+{
+  "skill_name": "create-app",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "inventory-app",
+      "prompt": "花屋向けの在庫管理アプリ作って",
+      "expected_skill": "create-app",
+      "expected_actions": [
+        "Phase 0: 認証情報・接続状況を確認する",
+        "Phase 1: 議事録などから要件を読み、アプリ定義シートを確定する",
+        "Step 1-D: 見た目を決める",
+        "Phase 3: プランを見せて承認をもらう",
+        "Phase 4: 作成先（Vercel 等）で作り、会社の org にリポジトリを置く",
+        "Phase N-1.5: 別の AI によるレビューを通す"
+      ]
+    },
+    {
+      "id": "reservation-site",
+      "prompt": "予約サイト作って公開して",
+      "expected_skill": "create-app",
+      "expected_actions": [
+        "Phase 1: アプリ定義",
+        "Phase 2: ターゲットと Web インフラを判定する",
+        "Phase 3: プラン承認",
+        "Phase 4-W: Web のパスで公開する"
+      ]
+    },
+    {
+      "id": "lp",
+      "prompt": "LP立ち上げたい",
+      "expected_skill": "create-app",
+      "expected_actions": [
+        "Phase 1: アプリ定義シートを作る",
+        "Phase 4-W: Web のパスで公開する"
+      ]
+    },
+    {
+      "id": "local-only-app",
+      "prompt": "PCの中だけで動くアプリって作れる？",
+      "expected_skill": "create-app",
+      "expected_actions": [
+        "Phase 2: ローカル出力と判定する",
+        "Phase 4-L: app-builder-node-export に渡す"
+      ]
+    },
+    {
+      "id": "not-for-fixing",
+      "prompt": "公開してるアプリのボタンの色だけ直して",
+      "expected_skill": "update-deploy",
+      "negative_expected_skill": "create-app"
+    },
+    {
+      "id": "not-for-iphone",
+      "prompt": "iPhoneアプリ作ってTestFlightまで上げて",
+      "expected_skill": "deploy-mobile-app",
+      "negative_expected_skill": "create-app"
+    }
+  ]
+}

@@ -5,7 +5,7 @@ description: |
   BigQuery 検証・Cloud Run デプロイ・API 有効化・IAM・Resource Manager などを CLI
   不要で実行する。「BigQuery を叩いて」「Cloud Run にデプロイ」「API を有効化して」
   「gcloud 相当のことをして」「Google Cloud をつないで」「GCP の設定も任せたい」で発動。
-  つなぐのは鍵なし（gcp_connect・AI 用のフォルダの中だけ）。破壊的呼び出しは confirm:true、bq は既定 read-only。
+  つなぐのは鍵なし（gcp_connect・AI 用のフォルダの中だけ）。消す・止める呼び出しは本人がポータルで承認したときだけ動く（1 回目はリンクが返る）、bq は既定 read-only。
 requires_connectors:
   - server: AI_OSI_URI_Deploy
 # 手元が要る準備（get_skill が「手元の準備」の節を出す。導入手順は osi-core:local-setup）
@@ -30,7 +30,7 @@ label: GCP・BigQueryの操作
 | ツール | 用途 | 安全ゲート |
 | --- | --- | --- |
 | `gcp_health_check` | 認証疎通・SA・既定プロジェクト確認 | 読み取りのみ |
-| `gcp_api` | 任意の Google REST API を直接呼ぶ汎用ツール（Cloud Run / Service Usage / IAM / Resource Manager 等） | DELETE・`:delete`/`:stop`/`:disable` は `confirm:true` 必須 |
+| `gcp_api` | 任意の Google REST API を直接呼ぶ汎用ツール（Cloud Run / Service Usage / IAM / Resource Manager 等） | DELETE・`:delete`/`:stop`/`:disable` は、1 回目に本人の承認リンクが返る。本人が押したあと同じ引数で呼び直すと 1 回動く |
 | `bq_query` | BigQuery クエリ（集計・数字一致の検証） | 既定 read-only。DML/DDL は `allow_write:true` |
 | `gcp_secret_put`（URL のコネクタのみ） | 鍵設定に預けた AI の鍵（anthropic / openai / typesafe）を、値を会話に出さずに Secret Manager へ入れる。`accessor` に Cloud Run の実行アカウントを渡すと読む権限も付ける | 値は返さない。AI の鍵以外は入れられない |
 
@@ -45,7 +45,7 @@ MCP 名は `mcp__AI_OSI_URI_Deploy__gcp_health_check` / `gcp_api` / `bq_query`�
 2. 目的に応じて:
    - データ検証     → bq_query（SELECT で数字一致を確認）
    - 単発の REST 操作 → gcp_api（API 有効化 / Cloud Run デプロイ / リソース取得）
-3. 破壊的操作（DELETE 等）は対象を提示し、ユーザーの明示承認 → confirm:true
+3. 消す・止める操作（DELETE 等）は対象を本人に見せ、道具が返す承認のリンクを本人に開いて押してもらう → 押したと言われたら同じ引数で呼び直す
 4. 結果（URL・件数・レスポンス）を要約して返す
 ```
 
@@ -97,7 +97,7 @@ gcp_api(method="POST",
 gcp_api(url="https://cloudresourcemanager.googleapis.com/v1/projects/{project}")
 ```
 
-> 迷ったら「GET で一覧/取得 → 中身を見て → POST/PATCH で作成/更新」。削除は最後、必ず confirm:true。
+> 迷ったら「GET で一覧/取得 → 中身を見て → POST/PATCH で作成/更新」。削除は最後、必ず本人のポータルでの承認のあと。
 
 **アプリを Cloud Run に移す・新しく載せるとき**は、先に `references/cloud-run-move-checklist.md` を読む（環境変数の抜け、設定の丸ごと書き換えで 403、`/healthz` が Google 側で 404、前のホストの自動反映が残る、などの防ぎ方と、反映のたびに設定のずれを確かめる型）。
 
@@ -120,7 +120,7 @@ bq_query(sql="SELECT SUM(revenue) AS sales FROM `{project}.my_dataset.kpi_weekly
 
 ## ガードレール（絶対厳守）
 
-- **破壊的呼び出し（DELETE / `:delete` / `:stop` / `:disable`）は対象を列挙して承認 → `confirm:true`**。無断で消さない。
+- **破壊的呼び出し（DELETE / `:delete` / `:stop` / `:disable`）は対象を列挙し、道具が返す承認のリンクで本人に押してもらう**。AI が代わりに承認することはできない。
 - **bq_query は既定 read-only**。書き込みは `allow_write:true` を明示し最小限。
 - **本番データは機密として扱う**。生データを丸ごとチャットに展開しない。スキーマ＋集計結果で扱う。
 - **最小権限の SA**。AI が触れるのは AI 用のフォルダの中だけ（上の「つなぐ」）。広すぎる権限を付けない。
