@@ -2,7 +2,7 @@
 
 「AI OSI URI Creative」コネクタ（旧 fal-video）が公開するツールの中から、シーンに合わせて選ぶ。
 
-> **モデル指定の仕組み**：`model` 引数には ① コネクタに登録済みの **ショートカット slug**（`kling30-i2v` 等）か、② `fal-ai/` `bytedance/` `alibaba/` `minimax/` `google/` `lightricks/` `xai/` `blackforestlabs/` で始まる **生エンドポイント**を直接渡せる。**slug が無い新モデルもコネクタ改修なしで使える**（ただしこの8つ以外の名前空間はコネクタへの追加が要る）。
+> **モデル指定の仕組み**：`model` 引数には ① コネクタに登録済みの **ショートカット slug**（`kling30-i2v` 等）か、② `fal-ai/` `bytedance/` `alibaba/` `minimax/` `google/` `lightricks/` `xai/` `blackforestlabs/` `kling/` で始まる **生エンドポイント**を直接渡せる。**slug が無い新モデルもコネクタ改修なしで使える**（ただしこの9つ以外の名前空間はコネクタへの追加が要る）。
 > ✅ **v0.5 以降**：Veo 3.1（`veo31` / `veo31-fast`）・Kling 3.0（`kling30`）・Seedance 2.0（`seedance20`）はすべて slug 登録済み。Seedance の `bytedance/` 始まりエンドポイントも解決できる（v0.4 までは `Unknown video model` で弾かれていた）。
 
 > ⚠️ **Veo 3.1 系は fal で 2026-11-17 に廃止予定。既定・標準から外した（osi-creative 0.10.0）。**
@@ -212,6 +212,19 @@ model: "gemini-omni-ref"  // reference_to_video（画像・動画の参照）
 | `minimax` / `minimax-i2v` | MiniMax Hailuo 02。**H3 Max とは別物**（こちらは旧世代） |
 | `hunyuan` | Tencent Hunyuan |
 | `luma` | Luma Dream Machine |
+
+### Kling 4.5 preview / 4.0（2026-12-16 登録・コネクタ 2.6.0〜と URL 版）
+
+| slug | 中身 |
+|---|---|
+| `kling45` / `kling45-i2v` | Kling 4.5 preview。**3〜45秒を一発**・音声つき。480p（下書き）$0.049/s・1080p（既定）$0.197/s。i2v は `end_image_url` 可・縦横比は起点画像で決まる |
+| `kling45-draft` | 480p の下書きを 1080p に仕上げる。結果の Draft ID を `draft_id` に渡す（**14日以内**・$0.197/s が別にかかる） |
+| `kling4` / `kling4-i2v` | Kling 4.0。3〜30秒・720p $0.157/s・1080p $0.235/s |
+
+- **プレビュー版なので標準の表にはまだ入れない。** 同じ題材で `kling30-i2v` と作り比べてから昇格させる。
+- 使いどころの目安：30秒を超える一続きのカット、下書きで動きを確かめてから同じ内容を 1080p にしたいとき。
+- 下書き→仕上げの合計は $0.246/s。下書きを3本試して1本仕上げると $0.344/s。
+- 単価は 2026-12-16 に fal のページで確認。
 
 ### 2026-10 に登録したが、まだ使い分けを決めていない（v2.4）
 
