@@ -1,6 +1,6 @@
 {
   "name": "osi-deploy",
-  "version": "1.42.10",
+  "version": "1.42.11",
   "requires_connectors": [
     "AI OSI URI Deploy"
   ],
