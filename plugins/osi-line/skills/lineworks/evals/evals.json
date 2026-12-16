@@ -1,0 +1,52 @@
+{
+  "skill_name": "lineworks",
+  "_note": "どんな言い方でこのスキルが選ばれるべきか（expected_skill）と、選ばれたあとにやること（expected_actions。SKILL.md の手順から）。negative_expected_skill の行は、隣のスキルが選ばれるべき言い方。remote-mcp/src/skill-evals.test.ts が、find_skill と同じ探し方で上位3つに入るかを確かめる。",
+  "evals": [
+    {
+      "id": "unread",
+      "prompt": "LINE WORKS の未読を見て",
+      "expected_skill": "lineworks",
+      "expected_actions": [
+        "1. Claude in Chrome で LINE WORKS のブラウザ版を開く（ログインは本人）",
+        "2. トークの一覧から未読・返事待ちを拾い、誰から・要点・返事が要るかを短くまとめる",
+        "3. ルームを開くと既読が付くことを伝えてから開く"
+      ]
+    },
+    {
+      "id": "reply",
+      "prompt": "LINE WORKS で山田さんに返信して",
+      "expected_skill": "lineworks",
+      "expected_actions": [
+        "1. ブラウザ版でルームを開き、直前のやりとりと本人の言い方を読む",
+        "2. 下書きをチャットに見せて OK をもらう（OK の前に入力欄へ入れない）",
+        "3. OK のあと入力欄に入れ、見せた文と同じか確かめて送信ボタンを押す（1 通だけ）",
+        "4. 宛先と送った本文を書き出す"
+      ]
+    },
+    {
+      "id": "bot",
+      "prompt": "LINE WORKS の Bot から営業部に連絡を送って",
+      "expected_skill": "lineworks",
+      "expected_actions": [
+        "1. lineworks_status でつながりを確かめる",
+        "2. 宛先を lineworks_find_user か channelId で決める",
+        "3. lineworks_draft_message → 宛先・送り主（Bot）・本文を見せて OK → lineworks_send_draft を 1 回"
+      ]
+    },
+    {
+      "id": "connect",
+      "prompt": "LINE WORKS を Claude で使いたい",
+      "expected_skill": "lineworks",
+      "expected_actions": [
+        "公式 API では本人のトークを読めず本人として送れないことを伝え、ブラウザ版と Bot の使い分けを示す",
+        "ブラウザ版を開いてログインしてもらうか、Bot の鍵の入れ方を案内する"
+      ]
+    },
+    {
+      "id": "personal-line",
+      "prompt": "LINE の未読を見せて",
+      "expected_skill": "line-inbox",
+      "negative_expected_skill": "lineworks"
+    }
+  ]
+}
