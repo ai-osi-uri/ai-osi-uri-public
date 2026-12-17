@@ -508,6 +508,18 @@ scaffold → gh-create-repo-and-push → harness-init
 
 **DoD**: 2人を合わせたレビューが「通過」になるまで、Drive 記録・マニュアル・完了レポートに進まない。ログインのあるアプリは、access-control.md のチェック A（他人の番号で取りにいく）を実際に動かして通るまで進まない（画面が無くても省けない）。画面の無いアプリ（API だけ・バッチだけ）のみ省略でき、その場合は完了レポートに「レビュー: 不要（理由）」と書く。
 
+### Phase N-1.7: 環境変数の突き合わせ（必須ゲート）
+
+**コードが読む環境変数が、本番の Vercel（など公開先）に全部入っているかを、完了と言う前に突き合わせる。** 足りないと、画面は開くのにメールが「未送信（設定なし）」で止まる・AI が答えない、のように静かに壊れる（2026-12-17：アプリのメールが RESEND_API_KEY・送り先の未設定で止まっていた）。
+
+1. コードが読む名前を全部出す：`grep -rhoE "process\.env\.[A-Z0-9_]+|process\.env\[\"[A-Z0-9_]+\"\]|import\.meta\.env\.[A-Z0-9_]+|Deno\.env\.get\(\"[A-Z0-9_]+\"\)" --include=*.ts --include=*.tsx --include=*.js --include=*.mjs . | sort -u`（node_modules・.next は除く）。Vercel が自分で入れる名前（`VERCEL_*`・`NODE_ENV`・`NEXT_RUNTIME`）は外す
+2. 本番に入っている名前を `vercel_list_env`（値は見ない）で出す。target に production が入っているものだけ数える
+3. 表にする：名前／コードで読む所／本番にあるか／無いときの動き（止まる・黙って飛ばす・既定値）。「黙って飛ばす」も「足りない」に数える
+4. 足りないものは入れる。鍵は値を会話に出さない入れ方（`vercel_set_env` の `from_extension`。Claude は `ai_relay`＋`ANTHROPIC_BASE_URL`、メールは `mail_relay`＋`RESEND_BASE_URL`）。本人にしか入れられない値は、何を・どこに入れるかを本人に頼む。入れたら `vercel_redeploy`
+5. 中継（`*_BASE_URL`）に向けたときは、コードの送り先がその変数を読んでいるか（`RESEND_BASE_URL`（無ければ `https://api.resend.com`）＋`/emails` など）も確かめる。読んでいなければ直す
+
+**DoD**: 表を `deploy-progress.md` に貼り、「足りない 0」になるまで完了と言わない。入れられないものが残るときは、完了ではなく「◯◯ が未設定のため △△ が動かない」と報告する。メール・AI など外に出る機能は、実際に 1 回動かして届いた・答えたことまで確かめる。
+
 ### Phase N-1.2: ポータルの台帳に載せる（必須ゲート）
 
 > 詳細: [references/portal-ledger.md](references/portal-ledger.md)

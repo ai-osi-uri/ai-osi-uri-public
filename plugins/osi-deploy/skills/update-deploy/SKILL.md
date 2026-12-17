@@ -386,6 +386,19 @@ evidence なしに完了宣言しない。以下を `update-progress.md` に貼�
 | AI 修正の場合 | 実際にリクエスト送信、レスポンス全長計測 | 文末が `。` で終わる／JSON が valid／指定文字数届く |
 | smoke test | `app-smoke-test` skill 呼び出し | 全項目 PASS |
 | Supabase 結合 | `app-smoke-test` の PostgREST probe | `PGRST200` なし |
+| 環境変数 | Phase 5.1 の突き合わせ（コードが読む名前 ↔ `vercel_list_env`） | 足りない 0 |
+
+### Phase 5.1: 環境変数の突き合わせ（必須ゲート）
+
+**コードが読む環境変数が、本番の Vercel（など公開先）に全部入っているかを、完了と言う前に突き合わせる。** 足りないと、画面は開くのにメールが「未送信（設定なし）」で止まる・AI が答えない、のように静かに壊れる（2026-12-17：アプリのメールが RESEND_API_KEY・送り先の未設定で止まっていた）。
+
+1. コードが読む名前を全部出す：`grep -rhoE "process\.env\.[A-Z0-9_]+|process\.env\[\"[A-Z0-9_]+\"\]|import\.meta\.env\.[A-Z0-9_]+|Deno\.env\.get\(\"[A-Z0-9_]+\"\)" --include=*.ts --include=*.tsx --include=*.js --include=*.mjs . | sort -u`（node_modules・.next は除く）。Vercel が自分で入れる名前（`VERCEL_*`・`NODE_ENV`・`NEXT_RUNTIME`）は外す
+2. 本番に入っている名前を `vercel_list_env`（値は見ない）で出す。target に production が入っているものだけ数える
+3. 表にする：名前／コードで読む所／本番にあるか／無いときの動き（止まる・黙って飛ばす・既定値）。「黙って飛ばす」も「足りない」に数える
+4. 足りないものは入れる。鍵は値を会話に出さない入れ方（`vercel_set_env` の `from_extension`。Claude は `ai_relay`＋`ANTHROPIC_BASE_URL`、メールは `mail_relay`＋`RESEND_BASE_URL`）。本人にしか入れられない値は、何を・どこに入れるかを本人に頼む。入れたら `vercel_redeploy`
+5. 中継（`*_BASE_URL`）に向けたときは、コードの送り先がその変数を読んでいるか（`RESEND_BASE_URL`（無ければ `https://api.resend.com`）＋`/emails` など）も確かめる。読んでいなければ直す
+
+**DoD**: 表を `update-progress.md` に貼り、「足りない 0」になるまで完了と言わない。入れられないものが残るときは、完了ではなく「◯◯ が未設定のため △△ が動かない」と報告する。メール・AI など外に出る機能は、実際に 1 回動かして届いた・答えたことまで確かめる。
 
 ### `BLOCKED` に注意（Team 配下のとき）
 
@@ -523,6 +536,7 @@ Git author <mail> must have access to the team <TEAM> on Vercel to create deploy
   自分の鍵（お試しの共用アカウントを含む）では見つからない。見つからないまま「ソースコードを教えてください」と本人に頼まない。
 - 既存リポを **新規 push（force-push）** で上書きしない。`github_push` は通常 push のみに使う。
 - ユーザー確認なしに **複数ファイル一気に書き換え** ない（特に文言・価格系）
+- **コードが読む環境変数と本番の環境変数を突き合わせずに完了と言わない**（Phase 5.1）。足りないものが 1 つでもあれば完了ではない。
 - 「コミットされた」「READY になった」だけで「直りました」と顧客に伝えない。**Phase 5 の evidence が揃って初めて完了**。
 - AI 機能の `max_tokens` を闇雲に最大化しない（コスト直撃）。**ユーザー要望に合った値**（例: 4096→16384）に留め、根拠を `update-progress.md` に記す。
 - AWS パスでインフラ変更（terraform）を本スキルから直接行わない（`tf-state-backend` / `aws-static-deploy` の管轄）
