@@ -235,6 +235,8 @@ initial-checklist.md` を編集する。更新の型は `extraction-guide.md` �
 
 ## やってはいけないこと
 - 議事録 docx を作る（→ meeting-minutes）／提案書 pptx を作る（→ proposal-package の初回ルート）。役割が違う。
+- このスキルの流れで資料（pptx・Word）を作ることになったら、自前で刷らずに osi-docs の `doc-type-router` から
+  資料作成の順（骨子 → 構成 → 刷る → 見直し）に通す。
 - 文字起こしの裏付けなしに ◎ を付ける（振り返りの価値が消える）。
 - `references/initial-checklist.md` をユーザー確認なしに書き換える。
 - 1 件の商談に引っ張られてチェックリストを過剰に肥大化させる。

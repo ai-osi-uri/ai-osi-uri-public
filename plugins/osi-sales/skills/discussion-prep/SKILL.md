@@ -119,6 +119,8 @@ proposal-package のゲート①に渡す初期推定。確定ではなく "壁�
 
 - 方向性を決める（＝人間の仕事）
 - 提案書(pptx)・見積もりの生成（→ proposal-package（初回ルート） / proposal-estimate）
+- このスキルの流れで資料（pptx・Word）を作ることになったら、自前で刷らずに osi-docs の `doc-type-router` から
+  資料作成の順（骨子 → 構成 → 刷る → 見直し）に通す。
 - 客先商談の準備（→ shodan-prep）
 - 議事録（→ meeting-minutes）
 - 論点を4つ以上出す（発散させない）

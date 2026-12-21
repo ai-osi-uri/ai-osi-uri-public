@@ -35,6 +35,39 @@
       "prompt": "サンプル社向けの提案資料、見積もり入りで作って営業管理表にも反映して",
       "expected_skill": "proposal-package",
       "negative_expected_skill": "doc-type-router"
+    },
+    {
+      "id": "meeting-deck",
+      "prompt": "明日の打ち合わせで見せる資料（pptx）を作って",
+      "expected_skill": "doc-type-router",
+      "expected_actions": [
+        "1. 読み手がその資料を見て何を決めるかから型と形式を決め、doc-type.md にまとめる",
+        "2. storyline-gate で骨子を書き、本人に見せて OK をもらう（会議直前でも数行で先に見せる）",
+        "3. deck-composition → pptx-custom・design-guide（相手に見せる資料は相手の色・要所に画像）→ proposal-self-review の順に通す",
+        "4. 渡すときに、通したスキルを順番どおりに書く"
+      ]
+    },
+    {
+      "id": "first-meeting-deck",
+      "prompt": "初回の顔合わせの会議資料を作って、話す内容も入れて",
+      "expected_skill": "doc-type-router",
+      "expected_actions": [
+        "1. 読み手がその資料を見て何を決めるかから型と形式を決め、doc-type.md にまとめる",
+        "2. storyline-gate で骨子を書き、本人に見せて OK をもらう（会議直前でも数行で先に見せる）",
+        "3. deck-composition → pptx-custom・design-guide（相手に見せる資料は相手の色・要所に画像）→ proposal-self-review の順に通す",
+        "4. 渡すときに、通したスキルを順番どおりに書く"
+      ]
+    },
+    {
+      "id": "remake-deck",
+      "prompt": "この資料、作り直して",
+      "expected_skill": "doc-type-router",
+      "expected_actions": [
+        "1. 読み手がその資料を見て何を決めるかから型と形式を決め、doc-type.md にまとめる",
+        "2. storyline-gate で骨子を書き、本人に見せて OK をもらう（会議直前でも数行で先に見せる）",
+        "3. deck-composition → pptx-custom・design-guide（相手に見せる資料は相手の色・要所に画像）→ proposal-self-review の順に通す",
+        "4. 渡すときに、通したスキルを順番どおりに書く"
+      ]
     }
   ]
 }

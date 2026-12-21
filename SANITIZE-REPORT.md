@@ -77,14 +77,14 @@
 | plugins/osi-sales/skills/shodan-prep/SKILL.md | 9 | Plaud | 「Plaud文字起こしから握れた/失敗を抽出して」など、商談の事前準備・初回チェックリストの作成や |
 | plugins/osi-sales/skills/shodan-prep/SKILL.md | 42 | Plaud | 商談 後 ──▶ EXTRACT モード：Plaud文字起こし → 握れた/失敗を採点 → チェックリストを育てる |
 | plugins/osi-sales/skills/shodan-prep/SKILL.md | 177 | Plaud | **まず Plaud MCP で直接取得**：コネクタ（`list_files` / `get_transcript` 等）が利用可能なら、 |
-| plugins/osi-sales/skills/shodan-prep/SKILL.md | 247 | Plaud | - `references/extraction-guide.md` — Plaud 文字起こしの採点基準とチェックリスト更新の型。 |
-| plugins/osi-sales/skills/shodan-prep/SKILL.md | 256 | Plaud | - 「◯◯社の Plaud 文字起こし、握れた/失敗を抽出して」 |
+| plugins/osi-sales/skills/shodan-prep/SKILL.md | 249 | Plaud | - `references/extraction-guide.md` — Plaud 文字起こしの採点基準とチェックリスト更新の型。 |
+| plugins/osi-sales/skills/shodan-prep/SKILL.md | 258 | Plaud | - 「◯◯社の Plaud 文字起こし、握れた/失敗を抽出して」 |
 | plugins/osi-sales/skills/shodan-prep/evals/evals.json | 37 | Plaud | "prompt": "Plaudの文字起こしから、初回で握れたことと失敗したこと抜き出してチェックリスト育てて", |
 | plugins/osi-sales/skills/shodan-prep/references/initial-checklist.md | 4 | Plaud | 商談 **後** は Plaud 文字起こしから「握れた / 失敗した」を判定する採点軸として使う。 |
 | plugins/osi-sales/skills/shodan-prep/references/initial-checklist.md | 8 | Plaud | > 高契約率の成功パターン）から組んでいる。代表 3〜5 件の Plaud 文字起こしを投入するたびに、 |
 | plugins/osi-sales/skills/shodan-prep/references/extraction-guide.md | 1 | Plaud | # 抽出ガイド：Plaud 文字起こし → 握れた/失敗の採点とチェックリスト更新 |
 | plugins/osi-sales/skills/shodan-prep/references/extraction-guide.md | 22 | Plaud | - Plaud 特有のクセ（句読点が少ない・話者ラベルが曖昧・聞き間違い）に注意。数字や固有名は怪しければ |
-| plugins/osi-sales/skills/meeting-ready-check/SKILL.md | 50 | Plaud | - 議事録はツールポータルを先に見る。それで終わらせず、録音（Plaud など）・メール・これまでに作った資料やアプリ |
+| plugins/osi-sales/skills/meeting-ready-check/SKILL.md | 51 | Plaud | - 議事録はツールポータルを先に見る。それで終わらせず、録音（Plaud など）・メール・これまでに作った資料やアプリ |
 | plugins/osi-mobile-deploy/skills/deploy-mobile-app/SKILL.md | 169 | GITHUB_ORG | \| GITHUB_ORG \| `ai-osi-uri` / `personal` \| `create-app` の `USE_ORG` 判定に準拠 \| |
 | plugins/osi-docs/skills/business-flow-asis-tobe/references/data-schema.md | 135 | 共有ドライブ | { "name": "Excel管理簿", "where": "営業共有ドライブ" } |
 | plugins/osi-docs/skills/business-flow-asis-tobe/references/data-schema.md | 167 | Notion | \| `name`    \| yes  \| ドキュメント名（例：「契約書ドラフト Word」「Notion 商談 DB」） \| |
