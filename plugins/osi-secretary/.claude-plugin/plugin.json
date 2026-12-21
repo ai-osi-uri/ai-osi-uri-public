@@ -1,6 +1,6 @@
 {
   "name": "osi-secretary",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "requires_connectors": [],
   "description": "会社の AI 秘書のプラグイン。秘書はオフィスの一部で、会社をツールポータルの管理コンソールで作ると用意される（secretary-create はその案内）。前からある別の置き場の秘書の業務定義を資料から作り直す（secretary-flow）、最新にする・様子を見る（secretary-care）。",
   "author": {
