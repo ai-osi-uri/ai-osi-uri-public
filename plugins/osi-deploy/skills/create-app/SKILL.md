@@ -354,6 +354,15 @@ Vercel と同じく Phase 3 で扱いを合意する。
 
 ## Phase 4: パス別実行
 
+### 認証メールの標準は Resend
+
+新規アプリでメール認証を使う場合、別指定がなければ Resend を使う。既存アプリの送信元は変更依頼がある場合だけ切り替える。
+
+1. 会社の鍵設定で登録状態を確認し、検証済みの送信ドメインとアプリ名を決める。登録済みの鍵の再入力やチャットへの貼付は求めない。
+2. Supabase Auth は案件台帳の対象と組織を照合し、URL版の supabase_update_auth_config に project_ref と config を渡す。config は {"osi_resend":true,"smtp_admin_email":"認証済み送信元","smtp_sender_name":"アプリ名"} の3項目だけ。会社管理者が実行する。鍵はサーバーが取得し、応答やコードに残さない。古い接続や権限不足は明示し、標準メールのまま完了扱いにしない。Supabase 以外では既存の mail_relay を使う。
+3. 本番URLを戻り先に設定し、許可された本人宛てに実際のログインメールを1通送る。Resend の配達記録または受信を確認して初めて送信確認済み。設定成功と配達成功を区別し、リンクやトークンは記録しない。再送待ちは認証元の制限を守り日本語で残り秒数を表示する。
+
+
 > **どのパスでも、ガイドツアーを組み込む**（人が使う画面があるとき）。`assets/guide-tour.js` を置き、
 > ヘッダーにボタン、台本を歩の配列にして `GuideTour.init`。置き方は [references/guide-tour.md](references/guide-tour.md) の「組み込み方」
 > （Next.js・1 枚の HTML・Vite・Electron・App Builder に渡すローカルのアプリ）。公開したら最後の歩まで進めて確かめる。
