@@ -14,7 +14,7 @@ label: リポジトリの足場
 # harness-init — リポジトリにハーネスエンジニアリングの足場を仕込む（atomic）
 
 生成済み or 既存のアプリリポジトリに、エージェントが信頼して作業できる **最小ハーネス**
-4 ファイルを配置する。モデルを賢くするのではなく、モデルの周りに **閉ループの作業システム**
+5 ファイルを配置する。モデルを賢くするのではなく、モデルの周りに **閉ループの作業システム**
 を作るのが目的。
 
 参考: Learn Harness Engineering / OpenAI "Harness Engineering" / Anthropic "Effective
@@ -32,7 +32,7 @@ harnesses for long-running agents"。
 | `AGENTS.md`（Claude Code 中心なら `CLAUDE.md`） | 指示 | 最初に読む「地図」。約100行。技術スタック・検証コマンド・完了の定義・**判定基準（不変条件5行）**・hard constraints |
 | `init.sh` | 環境 | 依存インストール→検証→起動を一発。失敗したらベースライン修復を促す |
 | `claude-progress.md` | 状態 | セッションをまたぐ進捗ログ。終了前に更新、開始時に最初に読む |
-| `feature_list.json` | フィードバック/制御 | 機械可読の機能トラッカー。in_progress は常に1件、証拠ありで passing |
+| `feature_list.json` | フィードバック/制御 | 担当・対象ファイル・依存先を明記。独立した作業だけ並行し、統合後の検証記録があれば passing |
 | `nonfunctional.yaml` | 非機能の決定 | 不変条件7行（冒頭コメント）と、案件ごとの決定・検証。空欄は `deploy-preflight` で FAIL |
 
 > 5つ目の「ツール」サブシステムはスキルでファイル配置しない（最小権限でシェル等を
@@ -69,7 +69,7 @@ harnesses for long-running agents"。
 ```
 1. TARGET_DIR の存在確認。スタック自動判定（package.json / pyproject.toml / *.html）
 2. 既定コマンドを決定（入力 > 自動判定 > フォールバック）
-3. assets/ の4テンプレをコピーし、プレースホルダを実値で置換して TARGET_DIR に配置
+3. assets/ の5テンプレをコピーし、プレースホルダを実値で置換して TARGET_DIR に配置
    - 既存ファイルがあり OVERWRITE!=1 ならスキップ（既存を壊さない）
 4. AGENT_FILE が CLAUDE.md 指定なら AGENTS.md → CLAUDE.md にリネーム配置
 5. init.sh を chmod +x
@@ -101,7 +101,7 @@ bash scripts/scaffold_harness.sh \
 
 ## Step 2: テンプレ配置と置換
 
-`scaffold_harness.sh` は `assets/` の以下4ファイルを置換しながら配置する：
+`scaffold_harness.sh` は `assets/` の以下5ファイルを置換しながら配置する：
 
 - `AGENTS.md` … `{{PROJECT_NAME}}` `{{PROJECT_DESCRIPTION}}` `{{INSTALL_CMD}}`
   `{{VERIFY_CMD}}` `{{START_CMD}}` `{{TEST_CMD}}` `{{TYPECHECK_CMD}}` `{{LINT_CMD}}` を置換。
@@ -110,7 +110,11 @@ bash scripts/scaffold_harness.sh \
 - `claude-progress.md` … `Current Verified State` の起動/検証パスに実コマンドを反映
 - `feature_list.json` … example-001/002 のひな形をそのまま配置（中身は呼び出し側 or 人が埋める）。
   example-001 の `verification` は「正常系／境界／整合」の3行を型として持つ
-- `nonfunctional.yaml` … 置換なし。7項目の `decided` を `create-app` Phase 1-C で埋める
+- `nonfunctional.yaml` … 置換なし。6項目の `decided` と `accepted_defaults` を `create-app` Phase 1-C の決定で埋める
+
+並行する場合は統合担当が `feature_list.json` に `owner`（担当）・`files`（変更範囲）・`depends_on`（前提機能の ID）を記入する。
+担当ごとに1件、前提がすべて通り、書き込み先・データ・処理が独立した機能だけ同時に進める。未記入・依存不明なら直列にする。
+共有ファイル・DB変更・統合・公開は統合担当が順に行い、統合結果で検証する。既存の指示や台帳を上書きしない。
 
 ### 判定基準（不変条件5行）について
 

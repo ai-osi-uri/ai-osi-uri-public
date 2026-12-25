@@ -13,6 +13,10 @@ label: スマホアプリの起動確認
 
 # mobile-app-smoke-test — Simulator / Emulator でのスモーク起動確認
 
+## 検証の範囲
+
+この起動試験はクラッシュの検出を担当する。新規作成・更新の受入時は、続けて[実操作の確認](references/acceptance.md)を行い、起動と業務の成否を分けて報告する。
+
 ## 入力契約
 
 | 項目 | 必須 | 説明 |

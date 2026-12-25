@@ -45,6 +45,10 @@ DoD: TestFlight / Play Internal のビルド ID が processing 完了ステー�
 
 ---
 
+## 作業を絞る
+
+軽微な修正は変更した表示と周辺の実動だけに絞る。機能追加や不具合の修正は対象の業務と影響範囲を確認。試作・営業デモや本番新規は deploy-mobile-app に合わせる。既存の合意を再利用し、未依頼の配信や無関係な機能の追加をしない。接続・配信工程は対象OSと承認された経路に限る。
+
 ## Phase 0: 認証・接続の確認
 
 Web 版 `update-deploy` と同じ:
@@ -107,25 +111,15 @@ Edit ツールで局所修正。原則:
 - クラッシュ修正の場合は `mobile-crash-triage` の提案通りに直す
 - 変更が複数ファイルにまたがるなら diff サマリを `mobile-update-progress.md` に書く
 
-### ローカル sanity check
+### 公開前の検証
 
-```bash
-# iOS
-cd apps/ios && xcodegen generate && xcodebuild -project MyApp.xcodeproj -scheme MyApp -destination 'generic/platform=iOS' -showBuildSettings >/dev/null
-
-# Android
-cd apps/android && ./gradlew tasks --no-daemon | head -20
-```
-
-エラーが出ても続行可能。CI で最終確認する（自動修正ループ込み）。
-
----
+実在するscheme・flavor・ビルド手順を確認し、変更したOSのビルド・関連テスト・設定名と権限の検査、[実操作の確認](../mobile-app-smoke-test/references/acceptance.md)を配信開始前に行う。設定一覧の出力だけでビルド成功としない。失敗や未確認があれば自動配信されるpushを保留し、解消後に確認し直す。公開しない場合はローカルで検証結果を記録して終了。
 
 ## Phase 4: push → CI 自動デプロイ
 
 ### Step 4-0: pre-push hygiene（Web 版と同じ）
 
-`.git/*.lock` の退避 → 空コミット回避 → github_push。詳細は
+統合担当が基準版と検証済み差分を確認。実行中のGit操作やロック・他の作業があるときは退避や削除をせず、別の作業場所に分ける。変更がないときは送らない。詳細は
 `osi-deploy/skills/update-deploy/SKILL.md` の Phase 4-0 参照（同じロジック）。
 
 ### Step 4-1: github_push
@@ -180,7 +174,7 @@ android_get_status({
 | Play Internal 到達 | `android_get_status` | 該当 version_code が internal track に存在 |
 | smoke test | `mobile-app-smoke-test` | crash なしで launch |
 
-evidence を全て `mobile-update-progress.md` に貼ってから完了報告。
+対象のOS・配布先に限り、版の照合と主要操作の evidence を全て `mobile-update-progress.md` に貼ってから完了報告。
 
 ---
 

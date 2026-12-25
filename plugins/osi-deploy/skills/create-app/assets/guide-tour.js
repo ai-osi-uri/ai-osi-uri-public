@@ -10,6 +10,7 @@
  *   2. ヘッダーに <button type="button" data-guide-tour-start>▶ ガイドツアー</button> を置く
  *   3. 案内したい場所に data-tour="名前" を付ける（class や DOM の形で探さない。画面を直しても壊れない）
  *   4. GuideTour.init({ steps: [...], navigate: (path) => router.push(path) }) を 1 回呼ぶ
+ *   5. 隔離した見本画面だけ、practice: { isDemo, steps } と data-guide-tour-practice で操作を練習できる
  *
  * 1 歩（step）の形
  *   { id, target, section, step, title, body, point, page, before, when }
@@ -38,6 +39,9 @@
   var lastFocus = null;
   var currentEl = null;
   var token = 0;
+  var practice = null;
+  var activeButton = null;
+  var practiceDone = false;
 
   var L = function (k) {
     var base = { start: '▶ ガイドツアー', prev: '‹ 前へ', next: '次へ ›', done: '終える', close: '閉じる', finding: '画面を開いています…' };
@@ -51,6 +55,8 @@
     s.textContent = [
       ':root{--gt-accent:#D97706;--gt-brand:#1E3A8A;--gt-ink:#1F2937;--gt-soft:#4B5563;--gt-line:#E5E7EB;--gt-point-bg:#ECFDF5;--gt-point-ink:#047857;--gt-dim:rgba(15,23,42,.45)}',
       '.gt-root{position:fixed;inset:0;z-index:2147483000;pointer-events:auto}',
+      'body.gt-practicing *{pointer-events:none!important}',
+      'body.gt-practicing [data-gt-active],body.gt-practicing .gt-tip,body.gt-practicing .gt-tip *{pointer-events:auto!important}',
       '.gt-root.gt-nofocus{background:var(--gt-dim);transition:background .32s cubic-bezier(.33,1,.68,1)}',
       '.gt-ring{position:fixed;border:3px solid var(--gt-accent);border-radius:12px;box-shadow:0 0 0 9999px var(--gt-dim);pointer-events:none;',
       'transition:top .3s cubic-bezier(.65,0,.35,1),left .3s cubic-bezier(.65,0,.35,1),width .3s cubic-bezier(.65,0,.35,1),height .3s cubic-bezier(.65,0,.35,1),opacity .2s}',
@@ -76,6 +82,7 @@
       '.gt-btn:focus-visible,.gt-close:focus-visible{outline:3px solid var(--gt-accent);outline-offset:2px}',
       '.gt-finding{font-size:14px;color:var(--gt-soft)}',
       '@media (max-width:640px){.gt-tip{left:12px!important;right:12px!important;top:auto!important;bottom:12px!important;width:auto}}',
+      '.gt-tip.gt-above{top:12px!important;bottom:auto!important}',
       '@media (prefers-reduced-motion:reduce){.gt-ring,.gt-tip,.gt-bar i,.gt-root{transition:none}}'
     ].join('');
     d.head.appendChild(s);
@@ -144,7 +151,8 @@
       var b = e.target && e.target.closest ? e.target.closest('[data-gt]') : null;
       if (!b) return;
       var a = b.getAttribute('data-gt');
-      if (a === 'close') close();
+      if (a === 'close' || (practiceDone && a === 'next')) close();
+      else if (practice) return;
       else if (a === 'prev') go(idx - 1);
       else if (a === 'next') { if (idx >= list.length - 1) close(); else go(idx + 1); }
     });
@@ -164,6 +172,19 @@
 
   function onKey(e) {
     if (!openNow) return;
+    if (practice) {
+      e.stopImmediatePropagation();
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        var other = activeButton || nodes.tip.querySelector('.gt-next');
+        (other && d.activeElement !== other ? other : nodes.tip.querySelector('.gt-close')).focus();
+        return;
+      }
+      if (e.key !== 'Escape') {
+        if (!(e.key === 'Enter' || e.key === ' ') || !(nodes.tip.contains(e.target) || e.target === activeButton)) e.preventDefault();
+        return;
+      }
+    }
     if (e.key === 'Escape') { e.preventDefault(); close(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); if (idx < list.length - 1) go(idx + 1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); if (idx > 0) go(idx - 1); }
@@ -189,6 +210,9 @@
     var ring = nodes.ring, tip = nodes.tip, root = nodes.root;
     var vw = w.innerWidth, vh = w.innerHeight, gap = 14, pad = 6;
     var el = currentEl && d.contains(currentEl) ? currentEl : null;
+    tip.classList.remove('gt-above');
+    tip.style.maxHeight = '';
+    tip.style.bottom = '';
     if (!el) {
       root.classList.add('gt-nofocus');
       ring.style.opacity = '0';
@@ -206,6 +230,16 @@
     ring.style.left = left + 'px';
     ring.style.width = Math.max(0, right - left) + 'px';
     ring.style.height = Math.max(0, bottom - top) + 'px';
+    if (activeButton && (vw <= 640 || (Math.max(left, vw - right) < tip.offsetWidth + gap + 12))) {
+      // 押す場所に吹き出しを重ねない。狭い場合は吹き出しの中だけスクロールする。
+      if (top > vh - bottom) tip.classList.add('gt-above');
+      tip.style.maxHeight = Math.max(0, Math.max(top, vh - bottom) - gap - 12) + 'px';
+      tip.style.boxSizing = 'border-box';
+      tip.style.bottom = '12px';
+      tip.style.top = 'auto';
+      tip.style.left = '12px';
+      return;
+    }
     if (vw <= 640) return; // 狭い画面は下に貼りつける（CSS）
     var tw = tip.offsetWidth, th = tip.offsetHeight;
     var clampY = function (y) { return Math.min(Math.max(12, y), vh - th - 12); };
@@ -236,18 +270,114 @@
       (finding ? '<p class="gt-finding">' + esc(L('finding')) + '</p>' : '<p class="gt-body">' + rich(s.body) + '</p>' + (s.point ? '<div class="gt-point">' + rich(s.point) + '</div>' : '')) +
       '<div class="gt-bar" aria-hidden="true"><i style="width:' + Math.round(((i + 1) / n) * 100) + '%"></i></div>' +
       '<div class="gt-foot"><span class="gt-count">' + (i + 1) + ' / ' + n + '</span>' +
-      (i > 0 ? '<button type="button" class="gt-btn gt-prev" data-gt="prev">' + esc(L('prev')) + '</button>' : '') +
-      '<button type="button" class="gt-btn gt-next" data-gt="next">' + esc(i >= n - 1 ? L('done') : L('next')) + '</button></div>';
+      (!practice && i > 0 ? '<button type="button" class="gt-btn gt-prev" data-gt="prev">' + esc(L('prev')) + '</button>' : '') +
+      (practice && !practiceDone ? '' : '<button type="button" class="gt-btn gt-next" data-gt="next">' + esc(i >= n - 1 ? L('done') : L('next')) + '</button>') + '</div>';
     currentEl = el;
     if (el && !finding) {
       try { el.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { el.scrollIntoView(); }
     }
     place();
     w.requestAnimationFrame(function () { if (nodes) { nodes.tip.classList.add('gt-on'); place(); } });
-    if (!finding) {
+    if (practice || !finding) {
       var nb = tip.querySelector('.gt-next');
-      (nb || tip).focus({ preventScroll: true });
+      (activeButton || nb || tip).focus({ preventScroll: true });
     }
+  }
+
+  // 練習は別台本。URL は照合にだけ使う。自動クリック、遷移、before、途中からの再開はしない。
+  function inDemo() {
+    try { return practice && practice.isDemo() === true; } catch (_) { return false; }
+  }
+
+  function releaseButton() {
+    if (activeButton) activeButton.removeAttribute('data-gt-active');
+    activeButton = null;
+    d.body.classList.remove('gt-practicing');
+  }
+
+  function practiceError() {
+    releaseButton();
+    render({ title: '練習を中断しました', body: '見本の画面を確認できません。閉じて見本の一覧からやり直してください。' }, null, false);
+  }
+
+  function practiceTarget(step) {
+    if (step.page && new URL(step.page, w.location.href).href !== w.location.href) return null;
+    var el = findTarget(step);
+    if (!el || !el.closest('[data-tour-sample]') || !el.getClientRects().length) return null;
+    var style = w.getComputedStyle(el);
+    if (style.visibility !== 'visible' || style.opacity === '0') return null;
+    return el;
+  }
+
+  function canPress(el, step) {
+    return el && el.tagName === 'BUTTON' && el.getAttribute('type') === 'button' &&
+      !el.form && !el.disabled && !el.closest('a,form,[inert],[aria-disabled="true"]') &&
+      el.getAttribute('data-tour-action') === step.action;
+  }
+
+  function waitForSample(i) {
+    var my = ++token, started = Date.now(), step = list[i];
+    (function poll() {
+      if (!openNow || my !== token) return;
+      if (!inDemo()) return practiceError();
+      var el = practiceTarget(step);
+      if (el && (i === list.length - 1 || canPress(el, step))) {
+        idx = i;
+        practiceDone = !step.action;
+        if (!practiceDone) {
+          activeButton = el;
+          el.setAttribute('data-gt-active', '');
+          d.body.classList.add('gt-practicing');
+        }
+        render(step, el, false);
+        return;
+      }
+      if (Date.now() - started >= cfg.waitMs) return practiceError();
+      waitTimer = w.setTimeout(poll, 100);
+    })();
+  }
+
+  function onPracticeClick(e) {
+    if (nodes.tip.contains(e.target)) return;
+    var s = list[idx];
+    if (!activeButton || !activeButton.contains(e.target) || !e.isTrusted) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (!inDemo() || practiceTarget(s) !== activeButton || !canPress(activeButton, s) || practiceTarget(list[idx + 1])) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return practiceError();
+    }
+    // 今回のクリックだけを画面に通す。ハンドラが動いた後、次の対象が実際に出るまで待つ。
+    releaseButton();
+    render(s, null, true);
+    waitTimer = w.setTimeout(function () { waitForSample(idx + 1); }, 0);
+  }
+
+  function startPractice() {
+    if (openNow || !cfg.practice) return false;
+    practice = cfg.practice;
+    var steps = practice.steps;
+    if (!inDemo() || !Array.isArray(steps) || steps.length < 2 || !steps.every(function (s, i) {
+      return s && typeof s.target === 'string' && /^[\w-]+$/.test(s.target) && !s.before && !s.when &&
+        (!s.page || /^\/(?![\/\\])/.test(s.page)) &&
+        (i === steps.length - 1 ? !s.action : ['open', 'select', 'preview'].indexOf(s.action) !== -1);
+    })) {
+      practice = null;
+      return false;
+    }
+    list = steps.map(function (step) { return Object.assign({}, step); });
+    idx = 0;
+    openNow = true;
+    lastFocus = d.activeElement;
+    build();
+    nodes.tip.setAttribute('aria-modal', 'false');
+    w.addEventListener('click', onPracticeClick, true);
+    render(list[0], null, true);
+    waitForSample(0);
+    return true;
   }
 
   function go(i) {
@@ -283,6 +413,7 @@
   }
 
   function start(from) {
+    if (practice) return;
     list = cfg.steps.filter(function (s) { return !s.when || s.when(); });
     if (!list.length) return;
     lastFocus = d.activeElement;
@@ -294,21 +425,31 @@
     openNow = false;
     currentEl = null;
     w.clearTimeout(waitTimer);
-    clearSaved();
-    markSeen();
+    if (practice) {
+      releaseButton();
+      w.removeEventListener('click', onPracticeClick, true);
+      practice = null;
+      practiceDone = false;
+    } else {
+      clearSaved();
+      markSeen();
+    }
     teardown();
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) { /* noop */ } }
   }
 
   function init(opts) {
+    cfg.practice = null;
     for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) cfg[k] = opts[k];
+    if (practice && (!cfg.practice || !inDemo())) close();
     if (!bound) {
       bound = true;
       d.addEventListener('click', function (e) {
-        var b = e.target && e.target.closest ? e.target.closest('[data-guide-tour-start]') : null;
+        var b = e.target && e.target.closest ? e.target.closest('[data-guide-tour-start],[data-guide-tour-practice]') : null;
         if (!b) return;
         e.preventDefault();
-        start(0);
+        if (b.hasAttribute('data-guide-tour-practice')) startPractice();
+        else start(0);
       });
     }
     if (openNow) return;
@@ -330,6 +471,7 @@
   w.GuideTour = {
     init: init,
     start: start,
+    practice: startPractice,
     close: close,
     check: check,
     isOpen: function () { return openNow; },

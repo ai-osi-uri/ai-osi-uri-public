@@ -44,14 +44,17 @@ DB・認証が必要なアプリのみ実行する。
 3. ポーリング（10-15秒間隔）で provision 完了を待つ
    - supabase_get_project でステータスを確認
    - ACTIVE_HEALTHY になるまで繰り返す（最大5分）
-4. get_api_keys → anon_key, service_role_key を取得
+4. プロジェクトの参照IDと、鍵の値を見せずに設定できる経路を確認
 5. get_project_url → supabase_url を取得
-6. ENV_VARS_JSON 用に値を保持
+6. 公開可能な設定だけ ENV_VARS_JSON に渡す
 ```
 
 > **注意**: provision 完了前に env を渡して Vercel デプロイすると、初回ビルドで接続エラーになる。必ず完了を待つ。
 
 ### Step 3: Vercel 接続 & デプロイ
+
+先に公開設定と現在のツールの引数・許可される種類を確かめる。非公開の案件は保護を維持する。指定できる場合は `disable_protection: false` を明示し、公開範囲を実際に確認する。社内・非公開の画面は匿名で画面やAPIのデータにアクセスできないことを確認する。新設時の設定は保護した状態で行う。
+登録済みの鍵は値を出さずに使う。`from_extension`（中継は `ai_relay` / `mail_relay` など）や `from_supabase` は呼び出せる引数として提供される場合だけ使う。未対応なら権限のある管理者による設定画面や正式な連携へ案内し、その部分の有効化を保留。チャットに値を貼らせない。
 
 > **リモート経路**: `vercel_create_project`（repo_name, env_vars）。clone / push は無い。返ってきた `deployment_id` を `vercel_get_deployment_status` で確認。
 
@@ -151,7 +154,7 @@ Deploy 拡張の Stripe ツールを使用する（詳細は後述）。
 `SUPABASE_SERVICE_ROLE_KEY`（全データを読み書きできる管理者の鍵）は、会話にもコードにも書かない。`supabase_get_api_keys` は値を返さない。
 `vercel_set_env` の `from_supabase`（`{ project_ref, key: "service_role" }`）で、サーバーの中で取り出して入れる。
 `NEXT_PUBLIC_SUPABASE_ANON_KEY` も同じく `from_supabase`（`key: "anon"`）で入れてよい（公開してよい鍵なので、値を書いてもよい）。
-下の組み立て例の `SUPABASE_SERVICE_ROLE_KEY` は形を見せるためのもので、env_vars には入れず、作ったあとに `from_supabase` で入れる。
+管理用の鍵を組み立て例や env_vars に含めない。
 
 ### 組み立て例
 
@@ -160,10 +163,7 @@ Deploy 拡張の Stripe ツールを使用する（詳細は後述）。
   "NEXT_PUBLIC_APP_URL": "https://acme-app.vercel.app",
   "NEXT_PUBLIC_SUPABASE_URL": "https://xxxx.supabase.co",
   "NEXT_PUBLIC_SUPABASE_ANON_KEY": "eyJ...",
-  "SUPABASE_SERVICE_ROLE_KEY": "eyJ...",
-  "STRIPE_SECRET_KEY": "sk_test_...",
-  "NEXT_PUBLIC_STRIPE_PRICE_ID": "price_...",
-  "STRIPE_WEBHOOK_SECRET": "whsec_..."
+  "NEXT_PUBLIC_STRIPE_PRICE_ID": "price_..."
 }
 ```
 
