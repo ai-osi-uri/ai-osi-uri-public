@@ -1,6 +1,7 @@
 ---
 name: desktop-release-monitor
 description: |
+  デスクトップ版のリリースビルドを監視し、完了を確かめる。
   GitHub Actions の workflow run を polling し、全 OS（Windows/Mac/Linux）
   のビルド完了後に GitHub Release の asset URL を集めて返す。
   `electron-scaffold-and-build` から呼ばれる。単体では「GitHub Actions

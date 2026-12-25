@@ -12,6 +12,10 @@ description: >
   （後の 2 つは Step 5 だけを行う）。既に osi-profile.md がある環境では、
   設定の点検（コネクタの疎通・不足キーの補完）だけを行い、作り直さない。
 # コネクタは「あれば実測する」任意の対象。依存ではないので requires には書かない
+requires_connectors:
+  - server: claude-in-chrome
+    provision: user-install
+    optional: true
 connector_prose_ok: [AI_OSI_URI_Deploy, AI_OSI_URI_Finance, ai-osi-uri-creative, slack, docusign, plaud, gmail, google-calendar, obsidian, money-forward, notion]
 # 手元の準備は求めない（2026-10-16〜）。パソコンのフォルダが無いブラウザ版でも、フォルダなしで最後まで進める（Step 1）
 # 例外は Claude in Chrome（2026-10-28〜）。セットアップの中で入れてもらう。ただし入れられない人は飛ばして先へ進む（Step 4b）

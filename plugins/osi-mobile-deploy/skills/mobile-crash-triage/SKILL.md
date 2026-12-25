@@ -1,6 +1,7 @@
 ---
 name: mobile-crash-triage
 description: |
+  「スマホアプリが落ちる」「クラッシュログから原因を調べたい」ときの切り分け。
   TestFlight / Play に配信済みのビルドがクラッシュしたとき、
   ログを取得・シンボリケートして原因候補と修正案を出す。
   **自動修正はしない**（修正は人の承認後に `mobile-update-deploy`）。

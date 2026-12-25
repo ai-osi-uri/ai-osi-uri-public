@@ -13,6 +13,10 @@ description: |
   pptx-custom・design-guide → proposal-self-review）で作る。提案書の窓口は proposal-package、商談前の論点出しは shodan-prep の役割。
   このスキルは、それらで作ったものを「当日そのまま喋れる状態」にして確定させるところを受け持つ。
 requires_connectors:
+  # 過去の録音がこの接続にあるときだけ使う。
+  - server: plaud
+    provision: user-install
+    optional: true
   - server: google-calendar
     provision: user-install
   - server: drive-fs

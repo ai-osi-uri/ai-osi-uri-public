@@ -125,3 +125,168 @@ skills:
       - "実績と計画のズレを説明して"
     no_fire:
       - { phrase: "会計ダッシュボードを作って", target: osi-finance-dashboard }
+
+  osi-finance-accrual:
+    fire:
+      - "今月の見越し・繰延を出して"
+      - "前受金を完了月の売上に振り替えたい"
+      - "年払いの前払費用を月次で取り崩して"
+      - "請求書が届いていない分の未払費用を見積もって"
+      - "今月の期ズレ仕訳案を出して"
+    no_fire:
+      - { phrase: "今月の減価償却を出して", target: osi-finance-fixed-assets }
+      - { phrase: "未払金の中身を相手別に見せて", target: osi-finance-balance-schedule }
+
+  osi-finance-balance-schedule:
+    fire:
+      - "月末の残高の説明表を作って"
+      - "売掛金の相手別残高を出して"
+      - "未払金の中身を相手別に見せて"
+      - "期末の仮払金が残っていないか確認して"
+      - "BSの内訳が残高試算表と合うか見て"
+    no_fire:
+      - { phrase: "銀行明細と突合して", target: osi-finance-bank-recon }
+      - { phrase: "決算書一式を出して", target: osi-finance-year-end-close }
+
+  osi-finance-bank-recon:
+    fire:
+      - "銀行明細と突合して"
+      - "銀行CSVで入金の消込チェックをして"
+      - "出金明細で先月の支払実績を裏取りして"
+      - "銀行に振込が来ているか明細CSVで照合して"
+      - "入出金CSVと台帳の金額が合わない行を見せて"
+    no_fire:
+      - { phrase: "MFの連携明細を棚卸しして", target: osi-finance-feed-recon }
+      - { phrase: "freeeの仕訳CSVと台帳を照合して", target: osi-finance-freee-sync }
+
+  osi-finance-connect:
+    fire:
+      - "MoneyForward 請求書のOAuthを通して"
+      - "OSI Finance のMF連携をして"
+      - "請求書APIをつないで"
+      - "MFクラウド請求書のアプリ登録を手伝って"
+      - "MF請求書とコネクタの疎通を確認したい"
+    no_fire:
+      - { phrase: "サンプル社の請求書を発行", target: osi-finance-invoice }
+      - { phrase: "台帳とMFを突合して", target: osi-finance-mf-sync }
+
+  osi-finance-console:
+    fire:
+      - "経理コンソールのURLを教えて"
+      - "台帳の画面を出して"
+      - "経理コンソールが開かない"
+      - "経理のブックマークが繋がらない"
+      - "コンソールのボタンの使い方を教えて"
+    no_fire:
+      - { phrase: "経理のダッシュボードを出して", target: osi-finance-dashboard }
+      - { phrase: "請求支払台帳を立ち上げて", target: osi-finance-setup }
+
+  osi-finance-contract-draft:
+    fire:
+      - "業務委託契約書の下書きを作って"
+      - "発注契約の契約書を作成して起票して"
+      - "契約書の雛形を作成して登録して"
+      - "今の契約書を雛形にして再利用したい"
+      - "登録済みの契約書の雛形一覧を見せて"
+    no_fire:
+      - { phrase: "新しい契約を請求スケジュールに反映", target: osi-finance-contract-intake }
+      - { phrase: "請求下書きを作成", target: osi-finance-invoice }
+
+  osi-finance-feed-recon:
+    fire:
+      - "MFの連携明細を棚卸しして"
+      - "銀行連携の未仕訳から重複の候補を探して"
+      - "借入の入金が売上高に推定されている"
+      - "カードの連携明細と手入力仕訳が重複していないか見て"
+      - "MFの未仕訳のうち対象外にしてよいものを教えて"
+    no_fire:
+      - { phrase: "銀行明細と突合して", target: osi-finance-bank-recon }
+      - { phrase: "台帳から仕訳を起こして", target: osi-finance-journal }
+
+  osi-finance-fixed-assets:
+    fire:
+      - "今月の減価償却を出して"
+      - "買った機材が資産か経費か見て"
+      - "固定資産台帳を作って"
+      - "自社用のシステムを固定資産にするか判定して"
+      - "償却資産申告の対象を出して"
+    no_fire:
+      - { phrase: "年払いの前払費用を月次で取り崩して", target: osi-finance-accrual }
+      - { phrase: "税務調整の候補を出して", target: osi-finance-tax-adjust }
+
+  osi-finance-freee-sync:
+    fire:
+      - "freeeの仕訳CSVと台帳を照合して"
+      - "freeeの計上漏れを確認"
+      - "freeeエクスポートと支払台帳を突合して"
+      - "freeeの取引CSVで売上の未計上を調べて"
+      - "freee CSV 突合を実行して"
+    no_fire:
+      - { phrase: "銀行明細と突合して", target: osi-finance-bank-recon }
+      - { phrase: "台帳とMFを突合して", target: osi-finance-mf-sync }
+
+  osi-finance-journal:
+    fire:
+      - "台帳から仕訳を起こして"
+      - "今月の仕訳を生成して"
+      - "先月分をローカルの仕訳帳に記帳して"
+      - "仕訳台帳の借方と貸方が合うかチェックして"
+      - "支払台帳にあって仕訳帳に無い明細を出して"
+    no_fire:
+      - { phrase: "MFの連携明細を棚卸しして", target: osi-finance-feed-recon }
+      - { phrase: "今月の経理を締めて", target: osi-finance-monthly }
+
+  osi-finance-onboarding:
+    fire:
+      - "何も入っていない会社にOSI Financeを入れたい"
+      - "経理の自動化を会社の準備から手伝って"
+      - "OSI Finance の導入がどこまで終わっているか見て"
+      - "経理の導入を担当者のPCの準備から再開して"
+      - "OSI Finance の導入の続きをお願い"
+    no_fire:
+      - { phrase: "osi-finance-settings を作りたい", target: osi-finance-setup }
+      - { phrase: "MoneyForward 請求書のOAuthを通して", target: osi-finance-connect }
+
+  osi-finance-receipt-intake:
+    fire:
+      - "このレシートを取り込んで"
+      - "領収書の写真を証憑として保存して"
+      - "法人カードの明細にレシートを紐付けて"
+      - "立替の紙レシートから経費精算案を作って"
+      - "カード利用明細で証憑の添付漏れを探して"
+    no_fire:
+      - { phrase: "振込で払う請求書を起票して", target: osi-finance-payment-intake }
+      - { phrase: "MFの連携明細を棚卸しして", target: osi-finance-feed-recon }
+
+  osi-finance-tax-adjust:
+    fire:
+      - "税務調整の候補を出して"
+      - "交際費の損金不算入を見て"
+      - "役員給与に関する税務上の論点を整理して"
+      - "認定利息になりそうなものはある？"
+      - "税理士に渡す税務調整の論点表を作って"
+    no_fire:
+      - { phrase: "海外SaaSの税区分を見て", target: osi-finance-tax-class-check }
+      - { phrase: "決算書一式を出して", target: osi-finance-year-end-close }
+
+  osi-finance-tax-class-check:
+    fire:
+      - "今月の仕訳の税区分をチェックして"
+      - "海外SaaSの税区分を見て"
+      - "非課税と不課税の取り違えを探して"
+      - "請求書のインボイス有無と仕入税区分を照合して"
+      - "消費税の軽減税率に間違いがないか見て"
+    no_fire:
+      - { phrase: "税務調整の候補を出して", target: osi-finance-tax-adjust }
+      - { phrase: "期末の消費税を精算して", target: osi-finance-year-end-close }
+
+  osi-finance-year-end-close:
+    fire:
+      - "決算書一式を出して"
+      - "期末の消費税を精算して"
+      - "決算整理の仕訳を出して"
+      - "個別注記表を作って"
+      - "税理士に渡す期末決算資料をまとめて"
+    no_fire:
+      - { phrase: "今月の経理を締めて", target: osi-finance-monthly }
+      - { phrase: "税務調整の候補を出して", target: osi-finance-tax-adjust }

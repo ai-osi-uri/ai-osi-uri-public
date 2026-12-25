@@ -18,10 +18,12 @@
 1. URL のコネクタに `ledger_status` があれば呼ぶ。返事の `backend` が置き場。
    - `web` … 下の対応表で `sheets_*` を `ledger_*` に読み替える
    - `local` … 本文どおり手元の `sheets_*` を使う
-2. URL のコネクタが無い（`ledger_status` が見えない）ときは、手元（local）として本文どおり進める。
+2. `ledger_status` が見えないときは設定と対象会社を確認する。手元が正と確認できれば Finance 拡張または同梱の `ledger_io.py` を使う。正本が決められなければ書き込まない。Deploy の `sheets_*` など、同名の別の道具に置き換えない。
 3. ふだんの向きを変えたいと言われたら `ledger_set_backend`（または会計のサイトの「台帳」画面）。中身は動かない（そろえるのは同期）。
 
 ## 対応表（手元 → Web）
+
+参照専用・確認だけの依頼では書き込まない。Web の台帳更新は `dry_run:true` が試算。許可された対象だけ `dry_run:false` とし、実行後は正本を読み直す。競合・中断時は対象 ID と差分を再確認してから未反映分だけ処理する。
 
 | 手元（local） | Web（web） | 違い |
 |---|---|---|
@@ -49,14 +51,15 @@ Finance のスキルは「使う側」として、請求書の送付・受け取
 |---|---|---|
 | 請求書 PDF・契約書を置く・一覧・見せる | `files_put`・`files_list`・`files_url`（会社の書類の置き場） | 置き場は会計のサイトの「書類」でも見られる |
 | 請求書を添付して送る・受け取った請求書をしまう | `mail_status`・`mail_connect`・`mail_create_draft`・`mail_send_draft`・`mail_list_attachments`・`mail_save_attachments` | `/keys/service/gmail`・`/keys/service/outlook`（人ごと） |
-| 契約書を DocuSign で送る・締結済みを戻す | `ds_status`・`ds_connect`・`ds_create_envelope`・`ds_get_envelope`・`ds_list_envelopes`・`ds_save_documents` | `/keys/service/docusign` |
-| 契約書をクラウドサインで送る・締結済みを戻す | `cs_status`・`cs_create_document`・`cs_send_document`・`cs_get_document`・`cs_list_documents`・`cs_save_files` | `/keys/service/cloudsign` |
+| 自社から署名を依頼する | `contract-send` の手順で `esign_status`・`esign_create`・`esign_get`・`esign_send` | 会社の AI電子契約 |
+| 既存の DocuSign 契約を確認・回収する | `ds_status`・`ds_connect`・`ds_get_envelope`・`ds_list_envelopes`・`ds_save_documents` | `/keys/service/docusign` |
+| 既存のクラウドサイン契約を確認・回収する | `cs_status`・`cs_get_document`・`cs_list_documents`・`cs_save_files` | `/keys/service/cloudsign` |
 
 - メールと電子署名は URL のコネクタの道具だけ（手元の Finance 拡張の `mail_*`・`ds_*` は 1.47.0 で外した・2026-10-16）。ファイルは会社の書類の置き場の相対パスで指す。
   台帳が手元（local）でも同じ。手元の台帳フォルダのファイルを送るときは、先に `files_put` で置き場に上げる。受け取った添付を手元の台帳フォルダにも置きたいときは、`mail_save_attachments` で置き場に保存してから `files_url` で取ってくる。
-- 作る道具は既定で `dry_run:true`、作っても下書き（`send:false`）。送るのは本人が宛先・書類を確かめて OK したときだけ。
-  - `cs_send_document` は `expect_emails`、`mail_send_draft` は `expect_to`・`expect_attachments` が実物と一致しないと送らない。
-- 締結済みの保存先は既定で `03.契約書/締結済/`、受け取った添付は `04.受領書類/YYYY-MM/`。保存した `path` を台帳の「〜ファイル」列に書く。
+- `mail_create_draft`・`esign_create` は実際に下書きを保存する。台帳の `dry_run` 設定は適用されない。送信は本人が最終内容を確かめて OK したときだけ。
+  - `esign_send` は `expect_emails`・`expect_files`、`mail_send_draft` は `expect_to`・`expect_attachments` を照合する。本文・版・CC などの一致は送信前に別途確認する。
+- 締結済みの保存先は既定で `03.契約書/締結済/`、受け取った添付は `out_dir` で指定した先。`saved[].path` を確認し、手元の台帳なら台帳ルートに置いた実ファイルの相対パスを書く。
 - つながりは人ごと（本人の鍵とトークン。本人に無いアプリの鍵は会社に預けた鍵を使う）。
 - まだつないでいないときは、道具が鍵設定の URL を返す。その URL を本人に渡し、鍵の値は会話に貼ってもらわない。
 

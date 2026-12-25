@@ -1,6 +1,7 @@
 ---
 name: mobile-app-scaffold
 description: |
+  スマホアプリの雛形を用意する。iPhone と Android のひな形から開発を始めるときに使う。
   Golden Template（SwiftUI + Jetpack Compose、Firebase / CI / fastlane 込み）
   から新規モバイルリポを起こして GitHub に push する。`deploy-mobile-app` の Phase 2
   から呼ばれる。単体では「モバイルの雛形を作って」「Golden Template からリポ作って」

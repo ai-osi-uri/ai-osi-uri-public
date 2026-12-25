@@ -2,18 +2,11 @@
 
 「AI OSI URI Creative」コネクタ（旧 fal-video）が公開するツールの中から、シーンに合わせて選ぶ。
 
-> **モデル指定の仕組み**：`model` 引数には ① コネクタに登録済みの **ショートカット slug**（`kling30-i2v` 等）か、② `fal-ai/` `bytedance/` `alibaba/` `minimax/` `google/` `lightricks/` `xai/` `blackforestlabs/` `kling/` で始まる **生エンドポイント**を直接渡せる。**slug が無い新モデルもコネクタ改修なしで使える**（ただしこの9つ以外の名前空間はコネクタへの追加が要る）。
-> ✅ **v0.5 以降**：Veo 3.1（`veo31` / `veo31-fast`）・Kling 3.0（`kling30`）・Seedance 2.0（`seedance20`）はすべて slug 登録済み。Seedance の `bytedance/` 始まりエンドポイントも解決できる（v0.4 までは `Unknown video model` で弾かれていた）。
+## 利用前の確認
 
-> ⚠️ **Veo 3.1 系は fal で 2026-11-17 に廃止予定。既定・標準から外した（osi-creative 0.10.0）。**
-> fal のモデルページに埋め込まれた廃止予定の一覧に、`fal-ai/veo3.1`（完全一致）と `fal-ai/veo3.1/` で始まる全エンドポイントが
-> 「This endpoint will be deprecated on November 17, 2026.」として載っている（2026-10-14 確認。
-> 出典：https://fal.ai/models/fal-ai/veo3.1/fast/api ・ https://fal.ai/models/fal-ai/veo3.1/fast/image-to-video/api のページ内の掲示）。
-> コネクタの `veo31-fast`（`fal-ai/veo3.1/fast`）・`veo31`・`veo31-i2v`・`veo31-ref`・`veo31-flf`・`veo31-extend`・`veo31-lite` 系は**すべて対象**。
-> - それまでは動くが、**新しい案件の既定にしない**。見積もり・提案書にも書かない（納品前に止まる恐れがある）。
-> - 置き換え：単独人物・標準カット → **`kling30-i2v`**（Kling O3）／環境・抽象 → `ltx25-fast`／ヒーロー → `seedance20`（1080p・4K）か `gemini-omni`。下の表が正本。
-> - 旧 Veo 3（`veo3` / `veo3-fast` ＝ `fal-ai/veo3` 系）は fal のページで既に「This endpoint is deprecated」と表示されている（同日確認）。使わない。
-> - 一部の外部メモには「2026-10-22 廃止」とあったが、2026-10-14 時点の fal の掲示は 11-17。**日付は動くので、使う前に fal のページで確かめる。**
+**導入環境での提供状況と最新の公式情報を照合する。どちらかを確認できなければそのモデルは使わず、提供終了とも断定しない。** 見積や回答には、対象モデル・提供経路・確認日と根拠を添える。コネクタに登録された別名や過去の検証結果だけで利用可能とは判断しない。単価・尺・入力形式も確認し、指定モデルを無断で変更しない。
+
+> 過去の記録（2026-10-14）。当時の [fal の案内](https://fal.ai/models/fal-ai/veo3.1/fast/api) に Veo 3.1 系を 2026-11-17 に非推奨とする旨の予告があった。予告は当時の記録であり、実際の終了や現在の利用可否を示す証拠にはならない。
 
 ---
 
@@ -35,13 +28,13 @@
 |---|---|---|---|
 | 環境・風景・抽象（人物なし） | **`ltx25-fast`** / `ltx25` | $0.09（720p）/ $0.13（1080p）per s | 破綻リスクが低い領域。単発20秒・最大4K・音声つき・マルチショット。2.3 より顔・文字・速い動きが改善 |
 | **試作・当たり取り（全カット共通）** | **`h3max-turbo`** / `h3max` / `h3max-i2v` | Turbo $0.04・通常 $0.08 per s（768P） | **5秒が3秒未満で返る**。音声込み。詳細は下の「H3 Max」節 |
-| 単独人物・標準カット | **`kling30-i2v`**（t2v は `kling30`） | $0.112（音声off）/ $0.14（on）per s → 8s ≒ $0.90 | 汎用の標準枠（2026-10 から。旧 `veo31-fast` は廃止予定）。3〜15秒・`end_image_url` 可 |
+| 単独人物・標準カット | **`kling30-i2v`**（t2v は `kling30`） | $0.112（音声off）/ $0.14（on）per s → 8s ≒ $0.90 | 汎用の標準枠。3〜15秒・`end_image_url` 可 |
 | **喋る人物・リップシンク** | **`happyhorse-i2v`** | $0.14〜0.18 per s | **日本語を含む7言語のネイティブ・リップシンク**。1080p 音声同期でこの価格は突出 |
 | 複数人物・対話・激しい動き | **`kling30`** / `kling30-i2v` | $0.112（音声off）/ $0.14（on）per s | 人物動作・物理表現。最大6カット連結・per-shot プロンプト |
 | キャラ一貫の連番カット | **`wan30-ref`** / `h3max-ref` | fal で確認 | 画像・動画・音声の参照でキャラと声を保つ（`wan27-ref` の後継） |
 | ムーブボード（線駆動カメラ） | **`seedance20-ref`** | $0.30 per s | 参照モード。線が出力に出ない（#17 の根本解決） |
 | ↑の当たり確認・試作 | **`seedance20-mini-ref`** | 最安ティア | 構図の当たりを安く取ってから本番へ |
-| ヒーローカット（1〜2本だけ） | **`seedance20`**（1080p / 4K）／ `gemini-omni`（4K・音声つき） | Seedance 720p $0.30・1080p $0.68 per s。Gemini Omni はトークン課金で高め | 本当の見せ場に限定する（旧 `veo31` は廃止予定） |
+| ヒーローカット（1〜2本だけ） | **`seedance20`**（1080p / 4K）／ `gemini-omni`（4K・音声つき） | Seedance 720p $0.30・1080p $0.68 per s。Gemini Omni はトークン課金で高め | 本当の見せ場に限定する |
 
 ### カットの性質別の選び方（下書き → 本番の2段）
 
@@ -96,9 +89,9 @@
 
 | 用途 | slug |
 |---|---|
-| 参照画像でキャラ一貫 | `wan30-ref` / `seedance20-ref` / `h3max-ref`（`veo31-ref` は 2026-11-17 廃止予定） |
-| 開始/終了フレーム指定（厳密な構図制御。躍動感は落ちる） | `kling30-i2v` ＋ `end_image_url`（2.5.0〜は正式な引数）（`veo31-flf` は廃止予定） |
-| 生成済み動画の尺を延長 | `veo31-extend`（**廃止予定**。代わりの延長モデルは未確認。前カットの最終フレームを次の起点にする連鎖生成で代用：`../../vp-seamless-journey/`） |
+| 参照画像でキャラ一貫 | `wan30-ref` / `seedance20-ref` / `h3max-ref` |
+| 開始/終了フレーム指定（厳密な構図制御。躍動感は落ちる） | `kling30-i2v` ＋ `end_image_url`（2.5.0〜は正式な引数） |
+| 生成済み動画の尺を延長 | 対応状況を確認。使用可能な場合は前カットの最終フレームを次の起点にした連鎖生成も候補 |
 
 ### Kling の系統に注意（`kling30` という名前の衝突）
 
@@ -172,9 +165,7 @@ extra: { "prompt_expansion_mode": "quality" }   // 任意。~30秒かけて rich
 | 評価 | Artificial Analysis・Design Arena いずれも i2v(音声付き) で1位 |
 
 **使いどころは「試作の高速化」であって、納品の置き換えではない。** 1080P は出せるようになったが、
-最終納品の画質は veo31 / seedance に分がある。逆に、これまで「1本2分待つから3案しか試さない」だった工程を
-「20案投げて19本捨てる」に変えられる。**当たりを H3 Max で取り、決まったカットだけ
-veo31 / seedance で本番解像度に焼き直す**、という二段構えが今の最適解。
+試作の軽量版で構成を確かめてから、承認された予算内で本番の解像度に仕上げる。モデルを選ぶ前に冒頭の確認を行う。
 
 > ※ 実測：`extra:{"resolution":"480P"}` を渡して 832×480・5.17秒・AAC音声つきの MP4 が返ることを確認済み（2026-09-02）。
 
@@ -185,7 +176,7 @@ API 製品ではない**ので、案件では使えない。「動画を生成�
 
 ### Gemini Omni Flash 1.1（slug `gemini-omni` / `-i2v` / `-ref` を v2.4 で登録）
 
-**期待されていた Veo 4 は出ず、Google の次世代枠はこれになった。** Veo 3.1 は fal で 2026-11-17 廃止予定（冒頭の注記）。
+利用可能な提供経路とモデルの正式名称を確認してから提案する。
 
 ```
 model: "gemini-omni"      // = google/gemini-omni-flash/v1.1/text-to-video。360p〜4k
@@ -204,8 +195,8 @@ model: "gemini-omni-ref"  // reference_to_video（画像・動画の参照）
 
 | slug | 用途 |
 |---|---|
-| `veo31` / `veo31-fast` / `veo31-i2v` / `-ref` / `-flf` / `-extend` / `veo31-lite` 系 | Veo 3.1。**fal で 2026-11-17 廃止予定**（冒頭の注記）。新規案件では使わない |
-| `veo3` / `veo3-fast` | Veo 3 系。**fal のページで既に deprecated 表示**。使わない |
+| `veo31` / `veo31-fast` / `veo31-i2v` / `-ref` / `-flf` / `-extend` / `veo31-lite` 系 | Veo 3.1。冒頭の確認を通るまで使わない |
+| `veo3` / `veo3-fast` | Veo 3 系。冒頭の確認を通るまで使わない |
 | `ltx23` / `ltx23-fast` / `ltx23-i2v` | LTX-2.3。後継は `ltx25-fast` 系 |
 | `wan27-ref` | Wan 2.7。後継は `wan30-ref` |
 | `kling25` / `kling25-i2v` | Kling 2.5 Turbo Pro |
@@ -235,7 +226,7 @@ model: "gemini-omni-ref"  // reference_to_video（画像・動画の参照）
 | `vidu-q4-i2v` / `vidu-q4-ref` | Vidu Q4（2026-10-05）。4K まで |
 | `pixverse6` / `pixverse6-i2v` | PixVerse V6。`extra.style` でアニメ・クレイ等 |
 | `kling3-turbo` / `-i2v` | Kling v3 Turbo Pro（v3 の高速版） |
-| `veo31-lite` / `-i2v` | Veo 3.1 の最安版（**2026-11-17 廃止予定**。昇格させない） |
+| `veo31-lite` / `-i2v` | Veo 3.1 系。冒頭の方法で確認する |
 | `happyhorse-ref` | Happy Horse 1.1 の参照版 |
 | `flux3-video` / `flux3-i2v` | FLUX 3（Black Forest Labs）。5〜20秒・音声つき |
 
@@ -244,9 +235,7 @@ model: "gemini-omni-ref"  // reference_to_video（画像・動画の参照）
 
 ### Sora について（顧客に聞かれたとき用）
 
-**OpenAI Sora は終了する。** Web/アプリは 2026-04-26 に停止済み、**API も 2026-09-24 に停止**。
-「Sora で作れますか」と聞かれたら、*作れない（正確には、あと数週間で作れなくなる）* と答え、
-Seedance 2.5 / Kling O3 / H3 Max を代替として出す（Veo 3.1 も廃止予定なので出さない）。**Sora 前提の提案は書かない。**
+Web・アプリ・APIを分け、対象の環境と公式案内を確認する。確認できない場合は未確認と答えて使わない。代替案は本人が希望した場合に、確認できた候補のみ提示する。
 
 ## 推奨シーン別配分
 
@@ -374,4 +363,4 @@ BGMコスト = $0.20
 - [ ] 感情タグマップ確認（`../../narration/templates/voice-strategy.md` §3）
 - [ ] BGM 選定
 - [ ] コスト見積もり（$10〜$16レンジ内か。単価は llms.txt で確認）
-- [ ] 既定・指定のモデルが廃止予定でないか（Veo 3.1 系は 2026-11-17 廃止予定）
+- [ ] 導入環境での提供状況と最新の公式情報を照合し、未確認のモデルを外したか

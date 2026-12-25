@@ -1,6 +1,7 @@
 ---
 name: mobile-icon-generator
 description: |
+  iPhone と Android 用のアプリアイコンを作成する。
   1枚の 1024x1024 画像から iOS AppIcon と Android mipmap の全サイズを一括生成する。
   ソース画像が無ければロゴ生成にフォールバックする。`deploy-mobile-app` の Phase 4
   から呼ばれる。単体では「アプリのアイコンを差し替えて」で発動。

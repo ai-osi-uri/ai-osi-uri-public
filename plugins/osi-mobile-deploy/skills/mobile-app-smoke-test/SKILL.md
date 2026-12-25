@@ -1,7 +1,8 @@
 ---
 name: mobile-app-smoke-test
 description: |
-  ローカルビルドした IPA / AAB を Simulator / Emulator
+  スマホアプリの起動確認を行い、実機で必要な確認とシミュレータでの結果を区別する。
+  Simulator 用の .app や Emulator 用の APK を使い、Simulator / Emulator
   で起動してクラッシュを検知する軽量スモークテスト。落ちたら `mobile-crash-triage`
   に渡す。`deploy-mobile-app` / `mobile-update-deploy` から呼ばれる。
   単体では「Simulator で起動確認して」「全画面をタップして確認して」で発動。

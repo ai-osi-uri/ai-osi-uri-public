@@ -1,7 +1,7 @@
 ---
 name: mobile-update-deploy
 description: |
-  既存のネイティブモバイルアプリを修正して再配信する（修正 → push → CI 監視 →
+  公開済みのスマホアプリの更新。既存のネイティブモバイルアプリを修正して再配信する（修正 → push → CI 監視 →
   TestFlight / Play Internal 到達確認）。「モバイルアプリの○○を直して」「iOS
   の文言を修正して再配信」「Android の crash を直して」
   「既存モバイルアプリに機能を足して」で発動する。新規作成は `deploy-mobile-app`、Web
