@@ -7,8 +7,9 @@
       "prompt": "秘書に報告しといて",
       "expected_skill": "secretary-report",
       "expected_actions": [
-        "何をやったか・どこまで済んだか・次に誰が何をするかを3〜5行で書く",
-        "secretary_report で秘書の件に書き込む",
+        "件の番号を決める（無ければ secretary_goal の read に query を渡して候補を出し、あいまいなら本人に聞く）",
+        "read で件を読み version を受け取る",
+        "write に card_id と did・artifacts・next_action を渡して、やったことをそのまま書く",
         "お金の数字・社外秘は書かない",
         "返ってきた secretary_said を1行で伝える"
       ]
@@ -18,8 +19,9 @@
       "prompt": "進捗を秘書に入れて",
       "expected_skill": "secretary-report",
       "expected_actions": [
-        "secretary_report を呼ぶ",
-        "当てはまる件が無いと言われたら候補から選ぶか、作るかを1回だけ聞く"
+        "secretary_goal の read で件を読んでから write で書く",
+        "番号が決まらなければ、書かずに候補を見せて本人に聞く",
+        "本人が言っていないことを済み・決めたことにしない"
       ]
     },
     {
@@ -27,8 +29,9 @@
       "prompt": "この作業、秘書に記録しておいて",
       "expected_skill": "secretary-report",
       "expected_actions": [
-        "1つの作業につき1回報告する",
-        "成果物のリンクは links に入れる"
+        "区切りごとに1回書く",
+        "できたもののリンクは artifacts に入れる",
+        "read・write が無い接続では secretary_report で書く"
       ]
     },
     {
