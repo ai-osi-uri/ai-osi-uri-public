@@ -47,6 +47,8 @@ DoD: TestFlight / Play Internal のビルド ID が processing 完了ステー�
 
 ## 作業を絞る
 
+共有の create-app から `references/development-flow.md` と `scripts/app_flow.py` 一式を取得する。既存の実行IDを引き継ぐか `app_flow.py start` で開始し、対象のOS・担当と配信結果を記録する。OS・SDK・依存・署名条件の変更時は再検証。配信先ごとのビルドID・版・実動を照合後に `plan confirm`、全件完了後に `finish --verified` を行う。
+
 軽微な修正は変更した表示と周辺の実動だけに絞る。機能追加や不具合の修正は対象の業務と影響範囲を確認。試作・営業デモや本番新規は deploy-mobile-app に合わせる。既存の合意を再利用し、未依頼の配信や無関係な機能の追加をしない。接続・配信工程は対象OSと承認された経路に限る。
 
 ## Phase 0: 認証・接続の確認

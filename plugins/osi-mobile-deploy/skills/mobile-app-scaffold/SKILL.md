@@ -25,8 +25,7 @@ label: スマホアプリの雛形
 > **組織固有値はプロファイルから読む。** 本文の `{{paths.*}}` `{{ledgers.*}}` `{{company.*}}` `{{members.*}}` は、連結フォルダ直下の `osi-profile.md`（雛形: `config/osi-profile.example.md`）の値に置き換えて解釈する。無ければ会社名・案件フォルダ・台帳の有無・使うコネクタを質問して先に作る。値をここに直書きしない。
 
 **方針**：自社の新規モバイルアプリは **ネイティブ 2 本立て**（iOS = SwiftUI、
-Android = Kotlin + Jetpack Compose）を **既定**とする。単一コードベースの誘惑（Flutter /
-React Native）は greenfield では **選ばない**。理由は次の通り:
+Android = Kotlin + Jetpack Compose）を **既定**とする。このひな型を既定とする理由は次の通り。
 
 - OS 標準のアクセシビリティ・ハプティクス・写真ピッカー・通知権限フローに素直に乗れる
 - iOS 26 / Android 15 の新機能（Live Activities, Predictive Back, Widget, etc.）に **その日から**追えて、bridge の遅延を待たなくてよい
@@ -34,9 +33,7 @@ React Native）は greenfield では **選ばない**。理由は次の通り:
 - Firebase iOS SDK / Firebase Android SDK は SwiftUI / Compose 対応が公式でドキュメント化されている
 - 自社の実運用（SampleApp の Flutter→SwiftUI 移植）で「結局ネイティブに寄せる」という結論に至った
 
-**Flutter を選ぶのは、既存の Flutter アプリの改修が必要な場合だけ**（そのときは
-`flutter-swift-parity-port` の 5 フェーズ移植ワークフローに乗る）。**新規で Flutter を
-書き始めることは、本プラグインでは行わない**。
+既存の技術や明示された方式が異なる場合は、このひな型の適用を省く。対象技術の構築方法で進め、親手順の受入・復旧・配信確認は維持する。
 
 `template/` 配下の Golden Template（`apps/ios/` + `apps/android/` + `.github/workflows/` +
 `fastlane/`）を clone し、プレースホルダを置換して GitHub に push する。
@@ -275,11 +272,11 @@ README.md
 | 同名 GitHub リポあり | `mobile-update-deploy` に切り替え確認 |
 | プレースホルダ置換で「MyApp」がユーザー入力の app_name に含まれる | 事前に `[[ "$APP_NAME" =~ ^[A-Za-z][A-Za-z0-9]*$ ]]` で validate |
 | bundle_id が `com.example.*` のまま | halt & ask（App Store Connect に登録できない） |
-| ユーザーが「Flutter で作って」と要求 | 本プラグインの既定はネイティブ 2 本立て。既存 Flutter アプリからの移行なら `flutter-swift-parity-port` を案内。新規で Flutter を採用したい特殊事情があるなら、その理由を明示的に確認したうえで本スキルの対象外として halt |
+| 別構成の指定 | アプリの方式を維持し、対応する構築方法に切り替えて親手順に戻る |
 
 ## 注意事項
 
-- **既定はネイティブ 2 本立て**：iOS = SwiftUI, Android = Kotlin + Jetpack Compose。Flutter / React Native は greenfield では選ばない
+- **既定はネイティブ 2 本立て**：iOS = SwiftUI, Android = Kotlin + Jetpack Compose。明示指定や既存構成に合わせて別のひな型も選べる
 - **Bundle ID / Package Name は同じ値で OK**（`{{company.reverse_domain}}.foo` 統一）。iOS と Android で分けたい特別な理由がある時だけ変える
 - **Team ID が分からない** → 本人に App Store Connect の「チーム ID」を 1 回だけ聞く（鍵ではないので会話に出してよい）
 - Golden Template 側にある `.github/workflows/*.yml` は既に「今日の罠回避全部入り」。scaffold 時に workflow は書き換えない（`MyApp` などのプレースホルダだけ差し替える）。特に `on:`（push で動く・手でも動かせる）は消さない

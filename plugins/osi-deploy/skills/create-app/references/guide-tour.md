@@ -27,7 +27,25 @@
 | 動き | 吹き出しは motion-standard #049 モーダルの開く動き（0.32 秒・easeOutCubic）、枠の移動は 0.3 秒（easeInOutCubic） |
 | 色 | 枠と進み具合はアクセントの色（既定はオレンジ `--gt-accent`）、「次へ」と太字は主色（既定は濃紺 `--gt-brand`）。アプリの `docs/design.md` に合わせて CSS 変数だけ変える |
 
-自前で作らず、[../assets/guide-tour.js](../assets/guide-tour.js) をそのまま使う。形を変えたくなったら、アプリ側で直さずこのファイルを直す（全アプリで同じ形にするため）。
+## 必要な部品だけを案件ごとに採用する
+
+表示と操作の既定は [guide-tour.js](../assets/guide-tour.js)。台本、色、役割別の条件はアプリ側で管理する。既存の案内や個別の操作要件に合わない場合は、同じ安全条件を満たす別実装を選べる。1社の変更で他のアプリまで置き換えない。
+
+1. アプリの作業用コピーで、出所と内容を確認した単一ファイルを選ぶ。共通版の変更時もアプリごとに採用する。まず1件で試し、対応端末、操作と復旧を検証する。
+2. 下の例で `SKILL` は手元に取得した create-app のフォルダ、`APP` はアプリのルート、`VERSION` は候補の実際の版名。現在の版と候補の差分を確認する。初回で配置先が既にある場合は、既存ファイル自体を候補にして先にその版を登録する。
+3. `preview` は読み取り専用。結果の `pin` と `base` をそれぞれ `PIN` と `BASE` に設定し、採用するときだけ `adopt` を実行する。アプリ独自版では両方のコマンドに `--override` を追加する。独自版から共通版へ移る場合のみ、代わりに `--resume-shared` を明示する。
+
+```sh
+tool="$SKILL/scripts/flow_component.py"
+source_file="$SKILL/assets/guide-tour.js"
+python3 "$tool" preview --root "$APP" --target public/guide-tour.js --source "$source_file" --version "$VERSION"
+python3 "$tool" adopt --root "$APP" --target public/guide-tour.js --source "$source_file" --version "$VERSION" --pin "$PIN" --base "$BASE"
+python3 "$tool" status --root "$APP" --target public/guide-tour.js
+```
+
+- 版名の使い回し、手編集や他の更新と競合したら上書きしない。手編集を退避し、採用記録と一致する状態から差分を別の版として試す。候補と配置先は分け、書き込み中は同じ場所を編集しない。
+- 直前の版へ戻すときは `status` で `previous` を照合し、現行の `pin` を `CURRENT` に設定して `python3 "$tool" rollback --root "$APP" --target public/guide-tour.js --pin "$CURRENT"` を実行する。初回導入の取り消しは作業用コピーの差分で扱う。
+- `.app-components/` は版と内容の控え。アプリのソースと一緒に保管し、公開ファイルから除外する。鍵や顧客データを含むファイルは使わない。ツールは手元のファイルだけを変更する。採用・復旧の両方で以下の実動確認を行い、本番反映は通常の公開手順で扱う。
 
 ## 中身（台本）の作り方 — 要件定義書から作る
 
@@ -61,7 +79,7 @@
 
 ### Next.js（App Router）
 
-1. `assets/guide-tour.js` を `public/guide-tour.js` に置く
+1. 上で選んだ版を `public/guide-tour.js` から読み込む。配置済みのファイルを重ねてコピーしない
 2. 歩の配列を `lib/tour.ts` に書く（台本から起こす）
 3. ヘッダーにボタンの部品を置く：
 

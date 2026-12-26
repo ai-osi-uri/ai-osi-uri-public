@@ -48,6 +48,8 @@ Vercel/AWS のデプロイを、ローカル修正→push→自動再デプロ�
 試作・営業デモと本番新規の立ち上げは `create-app`。既存の試作を直すときも安全上の要件を下げない。手元だけの修正なら対象のローカル版で Phase 3・5 の該当する検証を行い、クラウド接続・公開は行わない。
 調査中に想定外の影響が判明したら区分を見直す。実際の修正と事前検証は承認済みの範囲で進める。既に確定した条件は聞き直さず、依頼範囲を超える変更・公開には先に承認を得る。
 
+[開発記録と分担](../create-app/references/development-flow.md)の `app_flow.py start` で開始。並行作業は `plan dispatch` の割り当てを使い、同条件のローカル検査は `check` を通す。
+
 ## ハーネス（必須）
 
 `{OUTPUTS}/update-progress.md` を作成し、各フェーズの結果を evidence 付きで貼る。
@@ -184,6 +186,8 @@ Grep "max_tokens|maxTokens|max_output_tokens" app/api/**
 ---
 
 ## Phase 4: push → 自動再デプロイ
+
+統合担当が公開条件・同意・予定版を照合してから公開する。受付後に配布IDを記録し、待ち時間は別の担当に独立した作業を割り当てても監視を続ける。配布先の版と実動を照合して `plan confirm`、全工程の完了後に `finish --verified`。[再開方法](../create-app/references/development-flow.md)に従い、不明な状態で再送しない。
 
 ### Step 4-0: 統合担当が公開直前に確認
 

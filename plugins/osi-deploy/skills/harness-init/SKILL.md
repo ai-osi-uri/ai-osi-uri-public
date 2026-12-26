@@ -25,6 +25,8 @@ harnesses for long-running agents"。
 
 ---
 
+開発中は[開発記録と分担](../create-app/references/development-flow.md)に従い、開始済みの実行IDと `feature_list.json` の担当・依存関係を引き継ぐ。作業記録やキャッシュを配布物に混ぜない。
+
 ## 何を置くか（4サブシステム）
 
 | ファイル | サブシステム | 役割 |

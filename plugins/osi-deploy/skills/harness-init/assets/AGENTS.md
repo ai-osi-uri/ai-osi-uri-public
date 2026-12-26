@@ -41,6 +41,8 @@
 
 ## 4. セッションの進め方（必ず守る作業手順）
 
+配布元の create-app にある `references/development-flow.md` と `scripts/app_flow.py` を使う。統合担当が開始・再開、分担、検査、部品の採用版、公開先ごとの照合、終了を管理する。機能表のID・担当・依存関係と共用し、計測表の二重入力は行わない。道具が無い場合も同じ検証と受入条件を守る。
+
 1. **開始時**: `claude-progress.md` と `feature_list.json` を読み、現在地と次にやるべき機能を把握する。
 2. **分担**: 統合担当が `feature_list.json` に担当（`owner`）、変更範囲（`files`）、前提機能の ID（`depends_on`）を記録する。
    - 優先順に担当ごとに1件。前提がすべて `passing` で、ファイル・データ・振る舞いが独立した作業だけ同時に `in_progress` にできる。不明なら順番に進める。

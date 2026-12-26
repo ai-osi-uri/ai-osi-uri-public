@@ -6,7 +6,7 @@ description: |
   まで配信するオーケストレータ。「モバイルアプリ作って」「iOS アプリ作りたい」
   「Android アプリを立ち上げて」「SwiftUI で○○」「Kotlin Compose で作って」「iPhone
   アプリ作って」「Play Store に出したい」「TestFlight に上げるところまでやって」
-  で発動する。既定はネイティブ 2 本立て（新規で Flutter / React Native は選ばない）。
+  で発動する。既定はネイティブ 2 本立て。既存構成や明示指定を尊重する。
   既存リポの修正は `mobile-update-deploy`、Web / SaaS は `create-app`（osi-deploy）。
 requires_connectors:
   - server: AI_OSI_URI_Deploy
@@ -47,16 +47,13 @@ Firebase プロビジョニング・Secrets 投入・CI 監視・TestFlight / Pl
 > scaffold / Firebase / Secrets / icon / deploy は atomic スキル（`mobile-*` / `ios-*` /
 > `android-*`）に委譲する。単一責任を守ることで、途中失敗しても再開できる。
 
-> **スタック方針**：自社の新規モバイルアプリは **iOS = SwiftUI / Android =
-> Kotlin + Jetpack Compose** を既定とする。Flutter / React Native は greenfield では
-> 選ばない。ユーザーが明示的に「Flutter で作って」と要望した場合は、既定がネイティブで
-> ある旨と（採用したい強い事情があるかを）確認し、既存 Flutter アプリからの移行なら
-> `flutter-swift-parity-port` に案内する。新規で Flutter を選ぶ強い事情がなければ
-> ネイティブで進める。詳細は `mobile-app-scaffold/SKILL.md` の「方針」節を参照。
+> **スタック方針** 既定のひな型は SwiftUI と Kotlin + Jetpack Compose 専用。別の技術が合う案件では対象技術向けの構築手順とテストを使い、既定のひな型を押し付けない。
 
 ---
 
 ## ハーネス: 状態ログと DoD（必須）
+
+共有の create-app から `references/development-flow.md` と `scripts/app_flow.py` 一式を取得する。既存の実行IDを引き継ぐか `app_flow.py start` で開始し、担当と配信の状態を記録する。OS・SDK・依存・署名条件の変更時は再検証。配信先ごとのビルドID・版・実動を照合後に `plan confirm`、全件完了後に `finish --verified` を行う。
 
 `{OUTPUTS}/mobile-deploy-progress.md` を作成し、各フェーズの完了時に evidence 付きで更新。
 セッションが切れても再開できるように「唯一の進捗の正典」を持つ。
@@ -70,7 +67,7 @@ Firebase プロビジョニング・Secrets 投入・CI 監視・TestFlight / Pl
 - Bundle ID (iOS): {BUNDLE_ID}
 - Package Name (Android): {PACKAGE_NAME}
 - Targets: {iOS / Android / both}
-- Stack: SwiftUI + Jetpack Compose (既定 — Flutter は不使用)
+- Stack: 実際に採用した構成と版
 - GitHub Org: {ai-osi-uri | personal}
 - Firebase Project: {project_id}
 
@@ -168,21 +165,14 @@ Firebase プロビジョニング・Secrets 投入・CI 監視・TestFlight / Pl
 | APP_DESCRIPTION | `メモを記録するアプリ` | 「Hello World デモ」 |
 | CORE_FEATURES | `写真を投稿できる / 位置情報を保存` | `Hello World`（空） |
 | TARGETS | `iOS only` / `Android only` / `both` | `both` |
-| STACK | 既定は **iOS = SwiftUI / Android = Kotlin + Jetpack Compose**。Flutter は聞かない | ネイティブ 2 本立て |
+| STACK | 既定は **iOS = SwiftUI / Android = Kotlin + Jetpack Compose**。既存構成・明示指定が優先 | ネイティブ 2 本立て |
 | BUNDLE_ID | `{{company.reverse_domain}}.foo` | `{{company.reverse_domain}}.{app_name_lower}` |
 | PACKAGE_NAME | `{{company.reverse_domain}}.foo` | Bundle ID と同じ |
 | DISPLAY_NAME | `Foo` | APP_NAME をそのまま |
 | GITHUB_ORG | `ai-osi-uri` / `personal` | `create-app` の `USE_ORG` 判定に準拠 |
 | ICON_SOURCE | 1024x1024 PNG / 画像URL / なし（nano-banana で生成） | なし |
 
-**「Flutter で作って」と要望が来たとき**:
-1. 自社の既定スタックがネイティブ 2 本立てで、実運用（SampleApp 移植）で
-   得た結論に基づくものであることを説明
-2. 既存 Flutter アプリからの移行なら `flutter-swift-parity-port` を案内
-3. 新規で Flutter を採用したい強い理由（例：既存の Flutter プラグイン資産、チームの
-   Flutter 熟練度、社外の Flutter エコシステム上に SDK が乗る要件など）があるかを 1 問確認
-4. 強い理由が無ければネイティブで進める。ある場合は本スキルの対象外として halt し
-   ユーザー判断を仰ぐ（本プラグインは Flutter の scaffold は持たない）
+**別の技術が指定されたとき**は既存の要件を引き継ぐ。対象技術に対応した起動・テスト・配布方法、元に戻す方法を確認し、必要な工程だけ差し替える。対応するひな型が無ければ実際の構成で検証し、検証できない工程を公開しない。既存版からの移行は別途依頼された場合だけ扱う。
 
 **確認プロンプト例**:
 
@@ -387,7 +377,7 @@ mobile-app-smoke-test:
 | 0 | 配信の鍵が「鍵設定」に無い | 足りない鍵を伝え、今いっしょに用意するかを聞く。用意するなら `own-keys-setup` に渡す。あとでならアプリづくりを先に進め、Phase 5 の前にもう一度聞く |
 | 0 | `firebase.valid: false` | Google 認証 or Service Account 設定を案内、中断 |
 | 1 | APP_NAME が読み取れない | 「アプリ名は何にしますか？（英数字、例: Foo）」で 1 問だけ聞く |
-| 1 | 「Flutter で作って」と要望された | 既定がネイティブである旨と、既存 Flutter アプリからの移行かを確認。新規で Flutter を選ぶ強い事情が無ければネイティブで進める。強い事情があるなら本プラグインの対象外として halt |
+| 1 | 指定された技術に既定ひな型が使えない | 指定を維持し、その技術に合う手順でテストと配信先を確認する |
 | 2 | 同名リポあり | 「既存のを更新しますか？（mobile-update-deploy へ）」で確認 |
 | 3 | Firebase プロジェクト作成失敗（quota 超過） | 既存プロジェクトを指定できるか確認 |
 | 5 | `mobile_keys_to_github` が `missing` を返した | Phase 0 の 3 と同じ問いを出し、用意するなら `own-keys-setup` に渡して、そろったら呼び直す |
@@ -399,8 +389,7 @@ mobile-app-smoke-test:
 
 ## やってはいけないこと
 
-- **新規で Flutter / React Native を採用する**：本プラグインの既定はネイティブ 2 本立て。
-  強い事情がある場合はユーザーに明示確認し、無ければネイティブで進める
+- **方式の無断変更**。依頼のない移植や既定への戻しを行わない。
 - **早期の「完了」宣言**：CI が green になっただけで「TestFlight に上がりました」と言わない。
   `ios_get_status` で processing 完了ビルドの ID が取れるまで待つ。
 - **既存リポの上書き**：同名リポがあれば新規作成せず、`mobile-update-deploy` に切り替え確認。

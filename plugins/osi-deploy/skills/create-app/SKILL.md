@@ -29,7 +29,7 @@ label: アプリ・サイトを新しく作る
 
 # アプリの新規作成
 
-最初に[開発範囲と接続の要否](references/workflow.md)を決める。以下のGitと組織設定は該当する場合だけ使う。
+最初に[開発範囲と接続の要否](references/workflow.md)を決め、[開発記録と分担](references/development-flow.md)の `app_flow.py start` で計測を開始する。以下のGitと組織設定は該当する場合だけ使う。
 
 > **Git の道（2026-10-16）**：Git の push・取り込みは**手元の Deploy 拡張の道具（`github_push`・`github_clone`・`github_pull` など）が基本**（差分だけを送るので大きなリポジトリでも軽い）。
 > 手元の拡張が必要で未導入の場合だけ、`osi-core:local-setup` の `references/extension.md` から案内する。
@@ -333,7 +333,7 @@ Vercel と同じく Phase 3 で扱いを合意する。
 
 ### 公開前の確認
 
-反映を伴うpushやデプロイの前に、該当する型検査・ビルド・関連テスト、設定名の照合（N-1.7）、権限と代表操作の確認を行う。確認できない場合は公開しない。新設先でしか確定できない値は、先に保護した検証環境で設定し、本番利用開始前に確認する。Step 1-E の対象は `assets/guide-tour.js` を使い、最後の操作まで試す。
+反映を伴うpushやデプロイの前に、該当する型検査・ビルド・関連テスト、設定名の照合（N-1.7）、権限と代表操作の確認を行う。確認できない場合は公開しない。新設先でしか確定できない値は、先に保護した検証環境で設定し、本番利用開始前に確認する。Step 1-E の対象は[ガイド](references/guide-tour.md)に従い、共通版か案件固有版を選んで最後の操作まで試す。
 
 ### Web-Vercel パス (Phase 4-W-V)
 
@@ -416,7 +416,7 @@ create-app が分かっている端末・要件と承認範囲を引き継ぐ（
 | スキル | 責務 |
 |--------|------|
 | `deploy-mobile-app` | モバイルオーケストレータ |
-| `mobile-app-scaffold` | React Native / Swift / Kotlin テンプレ |
+| `mobile-app-scaffold` | Swift / Kotlin の既定ひな型 |
 | `ios-testflight-deploy` | TestFlight 配布 |
 | `android-play-deploy` | Play Console 配布 |
 | `mobile-app-smoke-test` | モバイル動作確認 |
@@ -470,6 +470,8 @@ scaffold → 必要な場合だけ harness-init → 手元で起動・検証
 ---
 
 ## 共通後処理
+
+公開がある場合は配布先ごとの受付記録を照合する。動作と完了条件がそろったら、[開発記録](references/development-flow.md)を `finish --verified` で閉じる。確認中や失敗は完了に含めない。
 
 [開発範囲](references/workflow.md)に従う。端末内の試作は手元の実動結果と再現手順を記録すれば完了。ポータル・Drive・マニュアル・事例は適用先だけ行い、依頼のない公開や外部共有は行わない。
 
