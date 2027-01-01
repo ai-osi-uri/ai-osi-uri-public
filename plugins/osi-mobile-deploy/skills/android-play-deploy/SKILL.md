@@ -60,13 +60,13 @@ bundle exec fastlane android android_beta_auto flavor:"${FLAVOR:-dev}"
 
 ### モード B: GitHub Actions で走らせる（既定）
 
-`.github/workflows/android-release-auto.yml` は push で自動起動する。何もせずに
-`git push origin main`。CI 監視は `deploy-mobile-app` / `mobile-update-deploy` が行う（`github_workflow_runs`）。
+自動配信を伴う push の前にも `mobile-secrets-sync` の「配信開始条件」を適用する。対象の track と flavor を確認し、対象外のワークフローも起動する場合は止める。配信先ごとに実行 ID を照合して監視する。
+[Android 17 の画面対応](https://android-developers.googleblog.com/2026/02/prepare-your-app-for-resizability-and.html) を参照し、API 37 を対象にする場合は大画面・回転・サイズ変更後の操作と復帰を再検証する。
 
 - 必要なシークレット: `PLAY_SERVICE_ACCOUNT_JSON`（コネクタの `mobile_keys_to_github` が鍵設定の会社の鍵から入れる）と、
   キーストア 4 点（`ANDROID_KEYSTORE_B64` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD`）。
   足りないときは失敗せず「鍵待ち」で緑のまま終わる。
-- 鍵を入れたあと最初の 1 回は `github_run_workflow`（workflow: `android-release-auto.yml`）で動かす（本人の OK のうえで）。
+- 手動起動は自動配信がなく、配信開始条件を満たした場合だけ。鍵待ちを配信成功と数えない。
 - Play は最初の 1 本だけ Play Console から手で上げる決まり（API では新しいアプリに上げられない）。
 
 ## fastlane lane の中身（`fastlane/Fastfile` の `android_beta_auto`）

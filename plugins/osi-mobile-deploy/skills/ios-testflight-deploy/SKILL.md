@@ -32,7 +32,7 @@ label: iPhoneアプリをTestFlightへ
 | **ビルド番号は `github.run_number`（＋ Variables の `BUILD_NUMBER_OFFSET`）** | 同じ番号は TestFlight に二度上げられない。実行のたびに必ず増える番号を使う。後から入れたリポで既に大きい番号があるときだけ下駄を履かせる |
 | **`xcodegen generate` を archive の前に必ず走らせる** | stale な .xcodeproj で「Missing package product」が束で出る（`xcodegen-project-regen`） |
 | **App Store Connect の API キーは「管理者（Admin）」で作る** | クラウド署名（配布用の証明書を Apple に任せる）は Admin のキーでしか動かない。App Manager のキーだと archive までは通り、書き出しで `Cloud signing permission error` → `No profiles for … were found` になる。キーの役割は作成後に変えられないので、作り直して鍵設定に入れ替える |
-| **最新の macOS runner（`macos-26`）＋ 入っている中で一番新しい Xcode を選ぶ** | App Store Connect は毎年、最新の SDK で作ったものしか受け付けなくなる（例: iOS 26 SDK＝Xcode 26 以降）。古い runner の既定の Xcode だと、書き出しの検査で `SDK version issue` で断られる。runner の版を上げても既定の Xcode が古いことがあるので、ワークフローで一番新しい Xcode を `xcode-select` で選ぶ |
+| **配信先が受け付ける SDK と検証済み Xcode を固定** | 利用可能な版と Apple の提出要件を確認し、更新時は再ビルド・署名検証する。インストール済みの最新版に自動追随しない |
 
 ワークフローの完全版は `references/ios-release-auto.yml.example`（`mobile-app-scaffold` の雛形と同じもの）。
 
@@ -59,20 +59,10 @@ github_workflow_runs(repo)     → workflows に ios-release-auto.yml（また�
 - ワークフローが無い・`workflow_dispatch` が無い古い手作りのものなら、雛形の `ios-release-auto.yml` に置き換える。
   これは CI の動き方の変更なので、何をどう変えるかを本人に見せて OK をもらってから入れる。
 
-### 2. 鍵を入れて、1 回目を流す
+### 2. 設定を確認し、検証した版を一度だけ配信する
 
-```
-mobile_keys_to_github({ repo_name, targets: ["ios"], start_release: true })
-```
-
-動かす前に「◯◯ のリポに鍵を入れて TestFlight に出します」と本人に見せて OK をもらう。
-鍵が既に入っていて、もう一度上げたいだけなら:
-
-```
-github_run_workflow({ repo_name, workflow: "ios-release-auto.yml", inputs: { flavor: "dev" } })
-```
-
-コードを直して main に push した場合は、push で自動的に動く（何も呼ばなくてよい）。
+鍵の設定が必要で許可済みなら `mobile_keys_to_github({ repo_name, targets: ["ios"], start_release: false })` を使う。鍵設定だけの依頼はここで終了。
+配信には `mobile-secrets-sync` の「配信開始条件」を適用する。自動配信が走る push の前にも照合する。対応する実行があればその run_id を監視する。手動起動が必要な場合だけ、検証済みの ref と承認済みの flavor を指定し、対象ワークフローを一度だけ起動する。
 
 ### 3. 成否を見る
 
@@ -83,13 +73,13 @@ github_workflow_runs({ repo_name, run_id })   → summary: 実行中 / 成功 / 
 1〜2 分おきに見る。20〜40 分かかる。
 
 - 「鍵待ち」と出た → 鍵が届いていない。手順 2 に戻る
-- 「失敗（Archive …）」 → 下の表で原因を当てて直し、push（push で再実行される）
+- 「失敗（Archive …）」 → 下の表で原因を当てて直し、再検証して手順 2 に戻る
 - 「成功」 → 手順 4 へ
 
 ### 4. TestFlight に届いたかを確かめる
 
 ```
-ios_get_status({ bundle_id })   → builds の先頭が今回のビルド番号で processingState が VALID
+ios_get_status({ bundle_id })   → 対象版・今回のビルド番号が一致し processingState が VALID
 ```
 
 Apple の処理に 10〜30 分かかる。**CI が成功しただけで「TestFlight に上がりました」と言わない。**
@@ -141,7 +131,7 @@ cd "$WORK_DIR" && bundle install --quiet && bundle exec fastlane ios ios_beta_au
 
 ## 関連スキル
 
-- `mobile-secrets-sync` — 鍵を入れて 1 回目を流す
+- `mobile-secrets-sync` — 鍵設定と配信開始条件
 - `xcodegen-project-regen` — CI 内 `xcodegen generate` の理由と手当て
 - `deploy-mobile-app` — 新規リポ作成から配信まで
 - `mobile-update-deploy` — 既存リポを直して再配信

@@ -38,7 +38,7 @@ matrix ビルド workflow を同梱して GitHub に push、タグで CI をト�
 | --- | --- | --- |
 | AI OSI URI Deploy 拡張が有効・GitHub PAT 入力済み | `health_check` で `github.valid: true` | `setup-deploy-environment` を案内 |
 | PAT に `repo` + `workflow` スコープあり | Classic PAT で発行 | Fine-grained だと Actions 権限不足の可能性。Classic 推奨 |
-| Node.js 18+ がローカルにある | `node -v` | npm install バリデーションをスキップ（CI 側で検証） |
+| [保守期間内の Node.js LTS](https://github.com/nodejs/Release) を使う | node -v とプロジェクトの engines・ロックファイルを照合。Electron 内蔵版と区別 | 対応する CI で依存の復元とビルドを検証。未検証のまま配布しない |
 
 ---
 

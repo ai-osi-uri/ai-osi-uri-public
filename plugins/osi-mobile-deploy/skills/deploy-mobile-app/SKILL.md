@@ -1,7 +1,7 @@
 ---
 name: deploy-mobile-app
 description: |
-  ネイティブモバイルアプリ（iOS = SwiftUI / Android = Kotlin + Jetpack Compose）
+  「iOSとAndroidの新規開発」。ネイティブモバイルアプリ（iOS = SwiftUI / Android = Kotlin + Jetpack Compose）
   を新規に作って TestFlight / Google Play Internal Track
   まで配信するオーケストレータ。「モバイルアプリ作って」「iOS アプリ作りたい」
   「Android アプリを立ち上げて」「SwiftUI で○○」「Kotlin Compose で作って」「iPhone
@@ -123,7 +123,7 @@ Firebase プロビジョニング・Secrets 投入・CI 監視・TestFlight / Pl
 
    「鍵設定で預けてください」と文章で伝えて終わるのは禁止（何をどこで発行するか分からない人がそこで止まる）。
    雛形の配信ワークフローは鍵が無いと「鍵待ち」で緑のまま終わるので、鍵が後になってもアプリづくりは壊れない。
-   鍵がそろったら Phase 5 で入れて、そのまま 1 回目の配信を流す。
+   鍵がそろっても設定と配信の判断を分ける。Phase 5 を参照。
 
 4. **iOS を配信する場合、flavor ごとの ASC 事前登録を確認**（見落とすと CI 37 秒で死ぬ）:
 
@@ -260,20 +260,10 @@ mobile-icon-generator:
 
 配信を開始する操作・自動配信が走るpushの前に、対象OSのビルド、関連テスト、設定名と配信先、権限、主要業務を検証する。実機等の追加検証が必要なら自動配信を伴わないビルドで行う。未承認・失敗・必須項目の未確認時は配信しない。テスト配布・ストア本番はそれぞれ合意した範囲に限定する。
 
-## Phase 5: 鍵を GitHub に入れて、1 回目の配信を流す（mobile-secrets-sync）
+## Phase 5: 設定確認と配信（mobile-secrets-sync）
 
-配信の鍵は、コネクタの `mobile_keys_to_github` が「鍵設定」の会社の鍵から GitHub のシークレットに入れる
-（値は会話に出ない）。**鍵がそろっていれば `start_release: true` を付け、入れたその場で配信のワークフローを 1 回動かす**
-（動かす前に「◯◯ のリポに鍵を入れて TestFlight に出します」と本人に見せて OK をもらう）。
+鍵を変更する許可がある場合だけ、対象の OS を明記して `mobile_keys_to_github` を `start_release: false` で使用する。値は出力しない。各 OS の設定を完了し、`mobile-secrets-sync` の「配信開始条件」を適用する。自動配信が走る push より前にも同じ条件を満たすこと。既存の実行があればその結果を追い、再起動しない。
 
-```
-mobile_keys_to_github:
-  repo_name: {repo_name}
-  targets: [ios, android]     # 配信する先だけ
-  start_release: true         # 鍵がそろった配信先のワークフローを動かす
-```
-
-戻り値: `set`（入れたシークレット名）・`missing`（足りない鍵）・`releases`（配信先ごとの run_id と URL）。
 Android のアップロード用キーストアと Firebase の設定は `mobile-secrets-sync` の手順で入れる。
 
 **注意**:
@@ -281,7 +271,7 @@ Android のアップロード用キーストアと Firebase の設定は `mobile
   「今いっしょに用意しますか」と聞き、用意するなら `own-keys-setup` に渡す。そろったら呼び直す
   （Phase 0 で「あとで」を選ばれていても、ここでもう一度だけ聞く。2 回断られたら、足りない鍵の名前と鍵設定の URL を残して止める）。
 - 配信の CI は**後から設定を変えない前提**で雛形に入っている（push で自動・手でも動かせる・鍵待ちは緑）。
-  AI が後から CI の動き方（`on:`）を書き換えようとすると安全チェックで止まるので、手で動かしたいときは `github_run_workflow` を使う。
+  AI が後から CI の動き方（`on:`）を書き換えようとすると安全チェックで止まるので、手動起動も配信開始条件に従う。
 
 ---
 
@@ -293,7 +283,7 @@ Phase 2〜5 で push されたコミットが CI を走らせる。iOS ワーク
 
 ### 監視手順（各ターゲットで）
 
-1. Phase 5 の `releases` に run_id があればそれを、無ければ `github_workflow_runs`（workflow: `ios-release-auto.yml` など）で直近の実行を取る
+1. 配信時に控えた run_id を使う。無ければ `github_workflow_runs` で対象ブランチ・コミット・配信先に一致する実行だけを照合し、直近という理由で選ばない。
 2. `github_workflow_runs`（run_id）を 1〜2 分おきに見る → `summary` が「成功」で ✅（「鍵待ち」と出たら鍵が届いていない＝Phase 5 に戻る）
 3. 「失敗（ステップ名）」なら次の Step へ。ログは返る `url` で見られる
 
@@ -302,9 +292,9 @@ Phase 2〜5 で push されたコミットが CI を走らせる。iOS ワーク
 1. 失敗した job のログを取る（手元の Deploy 拡張の `github_fetch`、無ければ `github_workflow_runs` の `url` を本人に開いてもらう）
 2. `references/ci-failure-patterns.md` と照合（正規表現マッチ）
 3. マッチしたら該当ファイルを Edit ツールで修正
-4. `github_push` で再 push
+4. 変更後の版で配信前の検証と配信開始条件を再確認してから、承認範囲で再反映する
 5. 新しい run を検知して手順 3 に戻る
-6. 3 回試して直らなければユーザーに丸ごとログを提示して停止
+6. 3 回試して直らなければユーザーに機密を除いた失敗理由を提示して停止
 
 ### 既知の失敗パターン
 

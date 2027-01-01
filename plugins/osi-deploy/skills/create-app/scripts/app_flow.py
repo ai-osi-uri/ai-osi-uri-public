@@ -206,6 +206,39 @@ def month(ts):
     return datetime.fromtimestamp(ts, JST).strftime("%Y-%m")
 
 
+def valid_number(value):
+    return type(value) in (int, float) and math.isfinite(value) and value >= 0
+
+
+def validate_report_row(r):
+    if r["schema"] != 1 or r["status"] not in ("open", "cancelled", "verified"):
+        raise ValueError
+    for field, choices in (
+        ("platform", ("web", "ios", "android", "multi", "desktop", "other")),
+        ("scope", ("minor", "feature", "demo", "new")),
+        ("delivery", ("live", "local")), ("risk", ("normal", "high")),
+        ("clock", ("request", "work")),
+    ):
+        if r[field] not in choices:
+            raise ValueError
+    if not valid_number(r["start"]) or r["start"] == 0:
+        raise ValueError
+    month(r["start"])
+    if r["status"] != "open":
+        if not valid_number(r["end"]) or r["end"] < r["start"]:
+            raise ValueError
+        month(r["end"])
+    elif "end" in r:
+        raise ValueError
+    if not isinstance(r["annotations"], dict) or not isinstance(r["counts"], dict):
+        raise ValueError
+    for k, v in r["annotations"].items():
+        if k not in FIELDS or not valid_number(v) or (k != "cost_usd" and type(v) is not int):
+            raise ValueError
+    if not all(valid_number(v) for v in r["counts"].values()):
+        raise ValueError
+
+
 def report(home, args):
     """Calendar-month cohorts. Never emit run identifiers, arguments, paths or receipts."""
     p = argparse.ArgumentParser(prog="app_flow.py report")
@@ -220,38 +253,54 @@ def report(home, args):
         first = (first - timedelta(days=1)).replace(day=1)
     months = [(first - timedelta(days=1)).strftime("%Y-%m"), first.strftime("%Y-%m")]
     groups = {}
-    counts = {"open": 0, "invalid": 0, "cancelled": {k: 0 for k in months}}
+    # Exclusive JST boundaries. A completion exactly at midnight belongs to the next month.
+    next_first = (first + timedelta(days=32)).replace(day=1)
+    ends = {m: datetime(d.year, d.month, 1, tzinfo=JST).timestamp()
+            for m, d in zip(months, (first, next_first))}
+    now = time.time()
+    snapshots = {m: 0 if boundary <= now else None for m, boundary in ends.items()}
+    counts = {"open": 0, "invalid": 0, "cancelled": {k: 0 for k in months},
+              "open_at_month_end": snapshots, "invalid_by_end_month": {k: 0 for k in months},
+              "invalid_unattributed": 0}
     for folder in home.glob("*"):
         if not re.fullmatch("[0-9a-f]{20}", folder.name):
             continue
+        end_month = None
         try:
             if folder.is_symlink() or (folder / "run.json").is_symlink():
                 raise ValueError
             r = read(folder / "run.json")
-            if r["schema"] != 1:
-                raise ValueError
-            if r["status"] == "open":
-                counts["open"] += 1
-                continue
-            m = month(r["end"])
-            if m not in months:
-                continue
-            if r["status"] == "cancelled":
-                counts["cancelled"][m] += 1
-                continue
-            elapsed = r["end"] - r["start"]
-            if r["status"] != "verified" or not math.isfinite(elapsed) or elapsed < 0:
-                raise ValueError
-            key = tuple(r[k] for k in DIMENSIONS)
-            data = {"elapsed_s": elapsed, **r["annotations"]}
-            group = groups.setdefault((key, m), {"values": {}, "totals": {}})
-            for field in ("elapsed_s", *FIELDS):
-                if field in data:
-                    group["values"].setdefault(field, []).append(data[field])
-            for k, v in r["counts"].items():
-                group["totals"][k] = group["totals"].get(k, 0) + v
+            if isinstance(r, dict) and valid_number(r.get("end")):
+                end_month = month(r["end"])
+            validate_report_row(r)
         except (ValueError, OverflowError, TypeError, OSError, KeyError, AttributeError):
+            if end_month is None:
+                counts["invalid_unattributed"] += 1
+            elif end_month in months:
+                counts["invalid_by_end_month"][end_month] += 1
+            else:
+                continue
             counts["invalid"] += 1
+            continue
+
+        # Only validated records may contribute to any measurement or snapshot.
+        for m, boundary in ends.items():
+            if snapshots[m] is not None and r["start"] < boundary <= r.get("end", math.inf):
+                snapshots[m] += 1
+        if r["status"] == "open":
+            counts["open"] += 1
+            continue
+        if end_month not in months:
+            continue
+        if r["status"] == "cancelled":
+            counts["cancelled"][end_month] += 1
+            continue
+        key = tuple(r[k] for k in DIMENSIONS)
+        group = groups.setdefault((key, end_month), {"values": {}, "totals": {}})
+        for k, v in {"elapsed_s": r["end"] - r["start"], **r["annotations"]}.items():
+            group["values"].setdefault(k, []).append(v)
+        for k, v in r["counts"].items():
+            group["totals"][k] = group["totals"].get(k, 0) + v
     cohorts = []
     for (key, m), g in sorted(groups.items()):
         medians = {k: {"n": len(v), "median": round(statistics.median(v), 3)}

@@ -123,7 +123,7 @@ vercel_get_project({ project: vercel_project_name または vercel_project_id })
 ```
 
 `link` が `null`、または `link.repo_owner`/`link.repo_name` が Phase 1 で特定した対象リポと
-一致しない場合は「未連携」とみなし、Phase 4 の push 前に `vercel_connect_git` を呼ぶ（後述）。
+不一致なら反映を保留して会社・所有者・プロジェクト・リポを再照合する。未連携と不一致を分ける。
 
 `latest_deployment_id` は push 前のベースラインとして保持しておき、Phase 4-2 のポーリングで使う。
 `vercel_get_deployment_status` の `github_commit_sha` は Phase 5 の「コミット一致検証」で使う。
@@ -196,11 +196,9 @@ Grep "max_tokens|maxTokens|max_output_tokens" app/api/**
 - 変更が既に反映済みなら重ねて push せず Phase 5 で確認する。検証済みの未送信コミットだけならそのまま送る。差分を作るためのファイルを足さない。設定だけの変更は対象版を確認し、必要な再デプロイにまとめる。
 - URL 経由で zip を送る場合は `github_push_folder` の `dry_run` で変更・削除内容を確認する。部分更新は `mirror:false`。
 
-### Step 4-0.7: 未連携なら push 前に Git 連携を張る（host=vercel・必須）
+### Step 4-0.7: Vercel の Git 連携を確認する
 
-Phase 1 で `link` が `null`、または対象リポと不一致だった場合、**push（Step 4-1）より前に**
-`vercel_connect_git` を呼ぶ。連携が無いまま push しても自動デプロイの Webhook が飛ばず
-「push したのに本番に反映されない」事故になるため、順序を守ること。
+既に一致する場合は Step 4-1 へ。別リポへの連携・権限不明・共有利用者による設定変更は保留し、持ち主に必要な対応を整理する。強制再接続しない。未連携（link が null）で、持ち主の権限と対象の連携変更への承認を確認できた場合だけ、push 前に次を使う。接続後に同じ相手か再確認し、自動配信の重複を避ける。
 
 ```
 vercel_connect_git:
@@ -246,7 +244,8 @@ vercel_get_project の latest_deployment_id に現れるまでポーリング（
     link を再確認する。
 新しい deployment_id が確認できたら vercel_get_deployment_status を 10s 間隔で
 polling（最大 5 分）。
-ERROR/CANCELED → vercel_get_build_logs で末尾取得 → 自動修正ループ（最大 3 回）
+CANCELED → 中止理由と継続権限を照合。自動再試行しない。
+ERROR → vercel_get_build_logs で末尾取得 → 自動修正ループ（最大 3 回）
   原因を特定して修正 → Step 3-4 から再検証 → 再反映。変更のない再試行はしない。
 READY → Phase 5 へ
 ```

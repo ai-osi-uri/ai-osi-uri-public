@@ -2,7 +2,7 @@
 name: mobile-secrets-sync
 description: |
   モバイル配信に必要な GitHub Actions Secrets（App Store Connect の鍵 3 点 / Play SA
-  / keystore / Firebase config 等）を入れ、鍵がそろったらそのまま 1 回目の配信を流す。
+  / keystore / Firebase config 等）を入れ、鍵の設定だけで終了する。配信依頼がある場合は別途開始条件を確認する。
   配信の鍵は鍵設定の会社の鍵から mobile_keys_to_github で入れる。keystore が未生成なら
   作成して Drive に退避する。`deploy-mobile-app` の Phase 5 から呼ばれる。単体では
   「モバイルの Secrets を入れて」「配信の鍵を GitHub に入れて」「鍵を入れて TestFlight に出して」で発動。
@@ -31,8 +31,7 @@ label: スマホ配信の鍵を入れる
   名前を変えない・別名で二重に入れない。
 - **iOS は 3 点だけ**（`ASC_KEY_ID` / `ASC_ISSUER_ID` / `ASC_PRIVATE_KEY`）。署名は Apple のクラウド署名なので、
   証明書（.p12）・そのパスワード・一時 Keychain のパスワード・Team ID のシークレットは要らない（Team ID は project.yml）。
-- **鍵を入れたら、そのまま 1 回目の配信を流す**（`start_release: true`）。人に GitHub の画面でボタンを押してもらわない。
-  動かす前に「◯◯ のリポに鍵を入れて TestFlight（Google Play の内部テスト）に出します」と本人に見せて OK をもらう。
+- 鍵設定と配信開始は別の操作。許可された設定だけ行い、値は出力しない。対象OSを必ず指定する。新しい鍵やワークフローの作成・変更は、それぞれの承認範囲内に限る。
 - **鍵が足りなくても止めない。でも、伝えるだけで終わらせない**（0.10.3〜）。足りない配信先は動かさず、足りない鍵の名前を本人に伝えて
   「今いっしょに用意しますか？（発行画面まで私が進めます。押していただくのは『作成』と『貼って登録』だけです）」と 1 回聞く。
   用意するなら `own-keys-setup`（osi-deploy。手元に無ければ get_skill で読む）に渡し、そろったら Step 2 から呼び直す。
@@ -44,8 +43,8 @@ label: スマホ配信の鍵を入れる
 | 項目 | 必須 | 説明 |
 |---|---|---|
 | `repo_name` | ✅ | GitHub repo name（会社の org。自分の鍵のときだけ `repo_owner`） |
-| `targets` | 任意 | `ios` / `android`（既定: 両方） |
-| `start_release` | 任意 | 入れたあと配信のワークフローを 1 回動かす（既定: 本人の OK があれば true） |
+| `targets` | 必須 | 許可済みの OS だけを配列で指定。省略して両方へ設定しない |
+| `start_release` | 固定 | 鍵設定では明示的に false。配信は後述の条件を満たしたときに統合担当が別に行う |
 | `include_firebase` | 任意 | GoogleService-Info.plist / google-services.json も投入（既定: true） |
 | `generate_keystore_if_missing` | 任意 | Android のアップロード用キーストアが無ければ作る（既定: true） |
 | `keystore_backup_dir` | 任意 | keystore バックアップ先 Drive パス（既定: `{{paths.shared}}/mobile-release/keystores/`） |
@@ -94,22 +93,18 @@ label: スマホ配信の鍵を入れる
     「今いっしょに用意しますか」と聞く。用意するなら own-keys-setup に渡し、そろってから Step 2 へ。
     断られても Step 3 以降は進める）
 3. リポに配信のワークフロー（ios-release-auto.yml / android-release-auto.yml）があるか
-   （github_workflow_runs の workflows で見られる。無ければ mobile-app-scaffold の雛形から置く）
+   （github_workflow_runs の workflows で見られる。無ければ作成の承認を確認する）
 ```
 
-### Step 2: 配信の鍵を入れて、1 回目を流す
+### Step 2: 不足する設定だけ補う
+
+会社・所有者・リポ・環境・OSを照合し、設定に対する許可がある場合だけ実行する。approvedTargets は許可済みの対象だけを含む空でない配列。
 
 ```
-mobile_keys_to_github({
-  repo_name: "<repo_name>",
-  targets: ["ios", "android"],   // 配信する先だけ
-  start_release: true            // Android は Step 3 のキーストアを入れてから true にする
-})
+mobile_keys_to_github({ repo_name, targets: approvedTargets, start_release: false })
 ```
 
-戻り値の `set`（入れた名前）・`missing`（足りない鍵）・`releases`（配信先ごとの run_id・URL）を本人に短く伝える。
-`missing` があれば、Step 1 の 2 でまだ聞いていなければ同じ問いを出す（もう聞いて断られていれば聞き直さない）。
-Android は キーストア（Step 3）が入るまで配信しても鍵待ちになるので、iOS だけ先に `start_release` してよい。
+set と missing で設定名を照合する。不明なら再読し、既に設定済みのものを再投入しない。未承認の OS の手順は省く。
 
 ### Step 3: Android keystore（既存 or 新規生成）
 
@@ -168,7 +163,7 @@ github_set_secrets_batch({
 })
 ```
 
-入れ終わったら Android も `github_run_workflow`（workflow: `android-release-auto.yml`）で 1 回動かす（本人の OK のうえで）。
+設定後は Step 5 で確認する。鍵がそろっても配信を開始しない。
 
 戻り値の `results` を人間可読に整形して報告:
 
@@ -188,6 +183,15 @@ github_list_secrets({repo_owner, repo_name}) を再度叩いて、
 期待した全 Secret 名が存在することを確認。
 ```
 
+## 配信開始条件
+
+設定だけの依頼は Step 5 で終了。新規・更新・再開のすべてで、自動配信を伴う push や手動起動の前に統合担当が次を確認する。
+
+1. 会社・所有者・リポ・コミット・OS・環境・配信先が特定済みで、その範囲の配信承認がある。既存の有効な承認は再利用する。設定変更の許可を配信許可に転用しない。
+2. 対象版のビルド・テスト・署名条件・権限・主要操作を検証済み。未確認・不合格・対象外への同時配信があれば開始しない。
+3. 同じ版・配信先の履歴と到達結果を照合する。完了なら再実行せず、進行中なら同じ run_id を監視する。不明・中止は保留。失敗確定時は原因を解消し、再検証と再試行権限を確認する。
+4. 自動配信と手動起動はどちらか一方。自動起動しない場合だけ承認済みの workflow・ref・環境を指定して github_run_workflow を一度実行する。受付 ID を記録し、応答不明なら再起動せず照合する。CI 成功だけで完了にせず、対象版の実配信と動作を確認する。
+
 ## 戻り値
 
 ```json
@@ -198,7 +202,7 @@ github_list_secrets({repo_owner, repo_name}) を再度叩いて、
   "failed": 0,
   "generated_keystore": true,
   "keystore_backup_path": "{{paths.shared}}/mobile-release/keystores/{repo_name}-release.jks",
-  "releases": { "ios": { "run_id": 123, "url": "https://github.com/..." } },
+  "releases": {},
   "method": "mobile_keys_to_github + github_set_secrets_batch"
 }
 ```

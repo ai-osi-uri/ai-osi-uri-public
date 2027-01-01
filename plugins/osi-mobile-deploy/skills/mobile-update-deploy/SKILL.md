@@ -1,7 +1,7 @@
 ---
 name: mobile-update-deploy
 description: |
-  公開済みのスマホアプリの更新。既存のネイティブモバイルアプリを修正して再配信する（修正 → push → CI 監視 →
+  「公開済みのスマホアプリを修正」「既存のiPhone版の誤字を一字直す」「Androidの文言を変更」。既存アプリを修正し、配信依頼時のみ再配信する（修正 → push → CI 監視 →
   TestFlight / Play Internal 到達確認）。「モバイルアプリの○○を直して」「iOS
   の文言を修正して再配信」「Android の crash を直して」
   「既存モバイルアプリに機能を足して」で発動する。新規作成は `deploy-mobile-app`、Web
@@ -51,16 +51,9 @@ DoD: TestFlight / Play Internal のビルド ID が processing 完了ステー�
 
 軽微な修正は変更した表示と周辺の実動だけに絞る。機能追加や不具合の修正は対象の業務と影響範囲を確認。試作・営業デモや本番新規は deploy-mobile-app に合わせる。既存の合意を再利用し、未依頼の配信や無関係な機能の追加をしない。接続・配信工程は対象OSと承認された経路に限る。
 
-## Phase 0: 認証・接続の確認
+## Phase 0: 範囲を確認
 
-Web 版 `update-deploy` と同じ:
-
-1. `health_check` で `github.valid: true` / `firebase.valid: true`
-2. `github_list_secrets` で配信のシークレット（`ASC_KEY_ID` / `ASC_ISSUER_ID` / `ASC_PRIVATE_KEY`、Android は `PLAY_SERVICE_ACCOUNT_JSON` とキーストア 4 点）が入っているか確認
-3. 足りなければ `mobile-secrets-sync` で入れる（配信の鍵は `mobile_keys_to_github`。手元の Keychain は使わない）
-4. 配信のワークフローが「手動だけ」（`workflow_dispatch` しか無い）古い形なら、push で動かないので本人に伝え、雛形の形（`mobile-app-scaffold` の「配信の仕組みの決まり」）に直すかを聞く。直すまでは修正を push したあと `github_run_workflow` で動かす
-
----
+確定済みの会社・対象OS・修正範囲・配信の有無を引き継ぐ。対象リポを特定する前に鍵を調べたり変更したりしない。ローカルだけなら配信準備を省く。
 
 ## Phase 1: 対象リポ特定
 
@@ -78,6 +71,10 @@ Web 版 `update-deploy` と同じ:
 フォルダをマウント。
 
 ---
+
+### 配信を依頼された場合のみ
+
+会社・所有者・リポ・基準版・対象のOSと環境・配信先を照合してから必要な接続と設定名を読む。鍵の不足は記録し、設定を許可された場合だけ `mobile-secrets-sync` で補う。設定だけで配信を開始しない。CI の起動条件は変更しない。
 
 ## Phase 2: pull で最新化
 
@@ -126,11 +123,14 @@ Edit ツールで局所修正。原則:
 
 ### Step 4-1: github_push
 
+自動配信が走る push も配信開始に含める。先に `mobile-secrets-sync` の「配信開始条件」を満たすこと。自動起動と手動起動は併用しない。手動専用の場合は検証版の反映を確認してから同じ条件で一度だけ起動する。
+
 ```
 mcp__AI_OSI_URI_Deploy__github_push:
   work_dir: {local_clone_dir}
   repo_owner: {repo_owner}
   repo_name: {repo_name}
+  branch: {承認済みの対象ブランチ}
   commit_message: "fix: <要約> (mobile-update-deploy)"
 ```
 
@@ -138,7 +138,7 @@ mcp__AI_OSI_URI_Deploy__github_push:
 
 `deploy-mobile-app` の Phase 6-7 と同じロジックを再利用。iOS/Android どちらか（or 両方）の
 workflow を `github_workflow_runs` で監視し、失敗したら `deploy-mobile-app/references/ci-failure-patterns.md` と
-照合して auto-fix push。最大 3 回。「鍵待ち」と出たら直すのではなく鍵を入れる（`mobile-secrets-sync`）。
+照合する。失敗確定時だけ修正し、Phase 3 の再検証と配信開始条件を通す（最大 3 回）。鍵待ちは設定の権限と不足分を確認し、手順を再開する。
 
 ### Step 4-3: TestFlight / Play Internal Track 到達確認
 
@@ -148,9 +148,9 @@ CI green だけでは不十分。実配信が完了したかを別途確認す�
 # iOS: App Store Connect API から build を pull
 ios_get_status({
   bundle_id: "{bundle_id}",
-  limit: 3
+  limit_builds: 3
 })
-  → 直近ビルドの processing_state が "PROCESSING" or "VALID" になっているか
+  → 対象ビルドが PROCESSING なら監視を継続し VALID だけを到達扱いにする。取得範囲に無ければ未確認のまま範囲を広げる
   → head_sha に紐づくビルドか確認（build number で照合）
 
 # Android: Play Publisher API から version_code を pull
@@ -212,12 +212,12 @@ android_get_status({
 
 | Phase | 失敗 | 対応 |
 |---|---|---|
-| 0 | 配信の鍵が GitHub に無い | `mobile-secrets-sync`（`mobile_keys_to_github`）で入れる |
+| 0 | 配信の鍵が GitHub に無い | `mobile-secrets-sync`（`mobile_keys_to_github`）で設定権限を照合し、未承認なら保留 |
 | 1 | repo 特定できない | ユーザーに repo URL を直接聞く |
 | 2 | clone が dirty | `--force` しない、確認 |
 | 3 | 該当箇所が複数 | 全箇所を提示し選んでもらう |
 | 4 | index.lock | Web 版 Phase 4-0 と同じ hygiene |
-| 4 | CI が 3 回失敗 | 最後のログを提示、halt |
+| 4 | CI が 3 回失敗 | 機密を除いた失敗理由を提示、halt |
 | 4-3 | 30 分待っても processing 完了せず | 「未検証」と正直に報告、Apple 側の delay の可能性を案内 |
 | 5 | smoke test 失敗 | `mobile-crash-triage` を呼ぶ |
 

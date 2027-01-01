@@ -51,7 +51,7 @@ LP・メディア・配信量が多いもの・社内ツール・コスト最適
 | 拡張 v1.20.0 以降・Cloudflare Token 入力済み | `cloudflare_health_check` で `token_valid: true` | `setup-deploy-environment` を案内 |
 | Account ID が解決できる | 同ツールの `account_id` が 32 桁で返る | 拡張設定「Cloudflare Account ID」を入力 |
 | workers.dev サブドメイン登録済み | 同ツールの `workers_dev_subdomain` が値を返す | ダッシュボードの Workers & Pages で一度だけ設定（API 不可） |
-| Node 18+ / npm がローカルにある | `wrangler` を npx 経由で使う | Node を入れる |
+| [Wrangler 対応範囲](https://developers.cloudflare.com/workers/wrangler/install-and-update/) と [保守期間](https://github.com/nodejs/Release) 内の Node.js LTS と npm | プロジェクトで固定した Wrangler と組み合わせて検証 | サポート中の互換版を選び、ロックファイルとビルドを再確認 |
 | GitHub リポ作成済み（推奨） | `gh-create-repo-and-push` の戻り値 | 先に push しておく（Cloudflare 自体は git 不要） |
 
 > **API Token の権限**（足りないと途中で 403 になる）:
