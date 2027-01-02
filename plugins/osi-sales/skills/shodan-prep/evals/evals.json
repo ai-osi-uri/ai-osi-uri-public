@@ -44,6 +44,16 @@
       ]
     },
     {
+      "id": "prep-old-meeting-brief-20270103",
+      "prompt": "2か月前に訪問した会社の商談準備して。前回の宿題を確認して論点を出して",
+      "expected_skill": "shodan-prep",
+      "expected_actions": [
+        "PREP モード。会議名と相手先に30日の制限をかけない。要点の補完が必要なら前回の訪問時期を since と until で指定する",
+        "検索結果が0件、または宿題に省略があっても約束がなかったと決めつけない。対象の会議を絞り、確定事項と候補を区別する",
+        "本文だけに手掛かりがあるときは期間と検索語を絞り、会議を特定後は meeting_id と focus で必要な発言だけを確認する"
+      ]
+    },
+    {
       "id": "not-for-minutes",
       "prompt": "今日の商談を議事録にして営業管理表も更新しといて",
       "expected_skill": "meeting-minutes",

@@ -93,15 +93,15 @@
 | plugins/osi-sales/skills/shodan-prep/SKILL.md | 6 | Plaud | Plaud の文字起こしから「初回で握れた／失敗した項目」を抽出し、初回チェックリスト（references/ |
 | plugins/osi-sales/skills/shodan-prep/SKILL.md | 9 | Plaud | 「Plaud文字起こしから握れた/失敗を抽出して」など、商談の事前準備・初回チェックリストの作成や |
 | plugins/osi-sales/skills/shodan-prep/SKILL.md | 42 | Plaud | 商談 後 ──▶ EXTRACT モード：Plaud文字起こし → 握れた/失敗を採点 → チェックリストを育てる |
-| plugins/osi-sales/skills/shodan-prep/SKILL.md | 179 | Plaud | **まず Plaud MCP で直接取得**：コネクタ（`list_files` / `get_transcript` 等）が利用可能なら、 |
-| plugins/osi-sales/skills/shodan-prep/SKILL.md | 251 | Plaud | - `references/extraction-guide.md` — Plaud 文字起こしの採点基準とチェックリスト更新の型。 |
-| plugins/osi-sales/skills/shodan-prep/SKILL.md | 260 | Plaud | - 「◯◯社の Plaud 文字起こし、握れた/失敗を抽出して」 |
+| plugins/osi-sales/skills/shodan-prep/SKILL.md | 181 | Plaud | **まず Plaud MCP で直接取得**：コネクタ（`list_files` / `get_transcript` 等）が利用可能なら、 |
+| plugins/osi-sales/skills/shodan-prep/SKILL.md | 253 | Plaud | - `references/extraction-guide.md` — Plaud 文字起こしの採点基準とチェックリスト更新の型。 |
+| plugins/osi-sales/skills/shodan-prep/SKILL.md | 262 | Plaud | - 「◯◯社の Plaud 文字起こし、握れた/失敗を抽出して」 |
 | plugins/osi-sales/skills/shodan-prep/evals/evals.json | 37 | Plaud | "prompt": "Plaudの文字起こしから、初回で握れたことと失敗したこと抜き出してチェックリスト育てて", |
 | plugins/osi-sales/skills/shodan-prep/references/initial-checklist.md | 4 | Plaud | 商談 **後** は Plaud 文字起こしから「握れた / 失敗した」を判定する採点軸として使う。 |
 | plugins/osi-sales/skills/shodan-prep/references/initial-checklist.md | 8 | Plaud | > 高契約率の成功パターン）から組んでいる。代表 3〜5 件の Plaud 文字起こしを投入するたびに、 |
 | plugins/osi-sales/skills/shodan-prep/references/extraction-guide.md | 1 | Plaud | # 抽出ガイド：Plaud 文字起こし → 握れた/失敗の採点とチェックリスト更新 |
 | plugins/osi-sales/skills/shodan-prep/references/extraction-guide.md | 22 | Plaud | - Plaud 特有のクセ（句読点が少ない・話者ラベルが曖昧・聞き間違い）に注意。数字や固有名は怪しければ |
-| plugins/osi-sales/skills/meeting-ready-check/SKILL.md | 58 | Plaud | - 議事録はツールポータルを先に見る。それで終わらせず、録音（Plaud など）・メール・これまでに作った資料やアプリ |
+| plugins/osi-sales/skills/meeting-ready-check/SKILL.md | 62 | Plaud | 元の録音（Plaud など）を確認するのは発言に疑問が残る箇所に限り、同じ録音を別の媒体から取り直さない。 |
 | plugins/osi-sales/skills/proposal-package/SKILL.md | 65 | Plaud | \| Plaud \| デモ後の文字起こしは貼り付けで受ける \| |
 | plugins/osi-sales/skills/proposal-package/SKILL.md | 95 | 共有ドライブ | - 台帳・案件フォルダ・共有ドライブ（下の表） |
 | plugins/osi-sales/skills/proposal-package/SKILL.md | 481 | Plaud | デモ後に Plaud 文字起こしが渡されたら： |
