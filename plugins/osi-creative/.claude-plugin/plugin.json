@@ -1,6 +1,6 @@
 {
   "name": "osi-creative",
-  "version": "0.12.10",
+  "version": "0.12.11",
   "requires_connectors": [
     "AI OSI URI Creative"
   ],
